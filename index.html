@@ -1197,6 +1197,7 @@ function goTo(p, navEl) {
   }
   closeSB(); closeQA();
   syncBnav(p);
+  try { if (ge('p-' + p)) history.replaceState(null, '', location.pathname + location.search + '#' + p); } catch (e) {}
   window.scrollTo(0, 0);
   if (!CU) return;
   if (p === 'dashboard') loadDashboard();
@@ -1258,7 +1259,8 @@ function showApp(user) {
   ge('user-name').textContent = name;
   ge('user-email').textContent = user.email;
   ge('user-ava').textContent = name.charAt(0).toUpperCase();
-  loadDashboard();
+  var hp = (location.hash || '').slice(1);
+  if (hp && /^[a-z]+$/.test(hp) && hp !== 'dashboard' && ge('p-' + hp)) goTo(hp); else loadDashboard();
 }
 
 function showAuth() {
