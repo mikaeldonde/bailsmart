@@ -4729,7 +4729,156 @@ DOCS.EdlUI = (function() {
     var steps = buildSteps(cur.data);
     W.open({title: cur.data.kind === 'sortie' ? 'État des lieux de sortie' : 'État des lieux d\'entrée', steps: steps, data: cur.data, act: act, save: save, onClose: onClose});
   };
+  U.fname = fname;
   return U;
+})();
+
+/* ===== Documents importés (PDF / photos scannés) : stockage privé, visibles ou non par le locataire ===== */
+DOCS.Scan = (function() {
+  var S = {}, E = DOCS.esc, BUCKET = 'docs-locataires';
+  var KINDS = {bail: 'Bail', edl_entree: 'État des lieux d\'entrée', edl_sortie: 'État des lieux de sortie', autre: 'Autre document'};
+  S.KINDS = KINDS;
+  S.rows = function(list) {
+    if (!list.length) return '';
+    return list.map(function(d) {
+      var x = d.data || {}, vis = x.visible === true || x.visible === 'true';
+      return '<div class="dc-row"><div><div class="dc-l">' + E(x.titre || KINDS[x.kind] || 'Document') + '</div><span class="pill nt">Importé</span> <span class="dc-d">' + (x.date ? DOCS.fmtDate(x.date) : '') + '</span> <span class="pill ' + (vis ? 'ok' : 'wn') + '" style="margin-left:4px">' + (vis ? 'Visible par le locataire' : 'Masqué') + '</span></div>' +
+        '<div class="dc-a"><button class="btn btnp btnsm" data-d="scan-open" data-id="' + d.id + '">Ouvrir</button><button class="btn btng btnsm" data-d="scan-vis" data-id="' + d.id + '" aria-label="Visibilité">' + (vis ? '🙈' : '👁') + '</button><button class="btn btng btnsm" data-d="scan-del" data-id="' + d.id + '" aria-label="Supprimer">🗑</button></div></div>';
+    }).join('');
+  };
+  S.addButton = function(locId) {
+    return '<div class="dc-row"><div><div class="dc-l">Documents scannés</div><span class="dc-d" style="margin-left:0">Importez un bail ou un état des lieux déjà signé (PDF ou photos).</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-add" data-l="' + locId + '">+ Importer</button></div></div>';
+  };
+  function pdfFromImages(files) {
+    return DOCS.loadPdfLib().then(async function() {
+      var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:10px;height:10px;background:#fff'; host.textContent = ' '; document.body.appendChild(host);
+      var pdf; try { pdf = await html2pdf().set({jsPDF: {unit: 'mm', format: 'a4', compress: true}}).from(host).toPdf().get('pdf'); } finally { document.body.removeChild(host); }
+      if (!pdf) throw new Error('Outil PDF indisponible');
+      var W = 210, H = 297;
+      for (var i = 0; i < files.length; i++) {
+        var u = await DOCS.resizeImage(files[i], 1700, 0.7);
+        var im = await new Promise(function(res, rej) { var m = new Image(); m.onload = function() { res(m); }; m.onerror = rej; m.src = u; });
+        var k = Math.min((W - 10) / im.width, (H - 10) / im.height), w = im.width * k, h = im.height * k;
+        if (i) pdf.addPage();
+        else while (pdf.getNumberOfPages() > 1) pdf.deletePage(pdf.getNumberOfPages());
+        pdf.addImage(u, 'JPEG', (W - w) / 2, (H - h) / 2, w, h, undefined, 'FAST');
+      }
+      return pdf.output('blob');
+    });
+  }
+  S.openAdd = function(loc, done) {
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(20,18,16,.55);z-index:9000;display:flex;align-items:flex-end;justify-content:center;overflow:auto';
+    var opts = Object.keys(KINDS).map(function(k) { return '<option value="' + k + '">' + KINDS[k] + '</option>'; }).join('');
+    ov.innerHTML = '<div style="background:var(--bg,#fff);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px 26px"><div style="font-weight:800;font-size:18px;margin-bottom:4px">Importer un document</div><div style="font-size:13px;color:var(--mu);margin-bottom:14px">' + E((loc.prenom || '') + ' ' + (loc.nom || '')) + '</div>' +
+      '<div class="fg"><label class="fl">Type</label><select class="fi" id="sc-kind">' + opts + '</select></div>' +
+      '<div class="fg"><label class="fl">Date du document</label><input class="fi" type="date" id="sc-date" value="' + (loc.date_entree || DOCS.today()) + '"></div>' +
+      '<div class="fg"><label class="fl">Fichier : un PDF, ou une ou plusieurs photos</label><input class="fi" type="file" id="sc-file" accept="application/pdf,image/*" multiple></div>' +
+      '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:6px 0 14px"><input type="checkbox" id="sc-vis" checked> Visible par le locataire dans son espace</label>' +
+      '<div id="sc-msg" style="font-size:13px;color:var(--dng,#b42318);min-height:18px;margin-bottom:6px"></div>' +
+      '<div style="display:flex;gap:8px"><button class="btn btng" id="sc-cancel" style="flex:1">Annuler</button><button class="btn btnp" id="sc-ok" style="flex:2">Importer</button></div></div>';
+    document.body.appendChild(ov);
+    var $ = function(i) { return ov.querySelector('#' + i); };
+    $('sc-cancel').onclick = function() { document.body.removeChild(ov); };
+    $('sc-ok').onclick = async function() {
+      var files = Array.prototype.slice.call($('sc-file').files || []), msg = $('sc-msg');
+      if (!files.length) { msg.textContent = 'Choisissez un fichier.'; return; }
+      var btn = $('sc-ok'); btn.disabled = true; btn.textContent = 'Import…'; msg.textContent = '';
+      try {
+        var blob;
+        if (files.length === 1 && /pdf$/i.test(files[0].type || files[0].name)) blob = files[0];
+        else if (files.some(function(f) { return !/^image\//.test(f.type); })) throw new Error('Mélange de PDF et de photos : importez-les séparément.');
+        else blob = await pdfFromImages(files);
+        if (blob.size > 15 * 1048576) throw new Error('Fichier trop lourd (' + Math.round(blob.size / 1048576) + ' Mo, maximum 15 Mo).');
+        var kind = $('sc-kind').value, path = CU.id + '/' + loc.id + '/' + DOCS.uid() + '.pdf';
+        var up = await SB.storage.from(BUCKET).upload(path, blob, {contentType: 'application/pdf', upsert: false});
+        if (up.error) throw new Error(/bucket/i.test(up.error.message || '') ? 'Le stockage privé n\'est pas encore activé (script SQL à exécuter).' : (up.error.message || 'Envoi impossible'));
+        await DOCS.save({type: 'scan', bien_id: loc.bien_id, locataire_id: loc.id, statut: 'importe', data: {kind: kind, titre: KINDS[kind], date: $('sc-date').value, path: path, visible: $('sc-vis').checked, taille: blob.size}});
+        document.body.removeChild(ov); toast('Document importé', KINDS[kind]); if (done) done();
+      } catch (e) { msg.textContent = e.message || String(e); btn.disabled = false; btn.textContent = 'Importer'; }
+    };
+  };
+  S.open = async function(d) {
+    var w = window.open('', '_blank');
+    try {
+      var r = await SB.storage.from(BUCKET).createSignedUrl(d.data.path, 300);
+      if (r.error || !r.data) throw new Error('Fichier introuvable');
+      if (w) w.location = r.data.signedUrl || r.data.signedURL; else location.href = r.data.signedUrl;
+    } catch (e) { if (w) w.close(); toast('Erreur', e.message || String(e)); }
+  };
+  S.toggle = async function(d) {
+    var x = Object.assign({}, d.data); x.visible = !(x.visible === true || x.visible === 'true');
+    var r = await SB.from('dossiers').update({data: x, updated_at: new Date().toISOString()}).eq('id', d.id);
+    if (r.error) throw r.error; return x.visible;
+  };
+  S.remove = async function(d) {
+    try { await SB.storage.from(BUCKET).remove([d.data.path]); } catch (e) {}
+    return DOCS.remove(d.id);
+  };
+  return S;
+})();
+
+/* ===== Espace locataire : invitation (mail de bienvenue à la charte) ===== */
+DOCS.Invite = (function() {
+  var I = {}, E = DOCS.esc;
+  I.pageUrl = function() { return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'locataire.html'; };
+  function genCode() {
+    var a = new Uint8Array(10), s = ''; (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < a.length; i++) s += 'abcdefghjkmnpqrstuvwxyz23456789'[a[i] % 31];
+    return s;
+  }
+  I.link = function(loc) { return I.pageUrl() + '?code=' + encodeURIComponent(loc.invite_code) + '&email=' + encodeURIComponent(loc.email || ''); };
+  I.html = function(loc, bien, owner, url) {
+    var T = '#c8502a', P = 'margin:0 0 12px', li = 'margin:0 0 8px', nom = owner && owner.nom ? owner.nom : '', adr = bien && bien.adresse ? bien.adresse : '';
+    var step = function(n, t, d) { return '<tr><td width="34" valign="top" style="padding:0 0 12px"><div style="width:26px;height:26px;border-radius:13px;background:' + T + ';color:#fff;font-weight:800;font-size:13px;text-align:center;line-height:26px">' + n + '</div></td><td valign="top" style="padding:2px 0 12px;font-size:14.5px;line-height:1.5"><strong>' + t + '</strong><br><span style="color:#6b645b">' + d + '</span></td></tr>'; };
+    var body = '<p style="' + P + '">Bonjour ' + E(loc.prenom || '') + ',</p>' +
+      '<p style="' + P + '">Pour simplifier nos échanges, ' + (nom ? E(nom) + ' met' : 'je mets') + ' à votre disposition <strong>votre espace locataire BailSmart</strong>' + (adr ? ' pour votre logement situé ' + E(adr) : '') + '. C’est un espace personnel et privé, accessible depuis votre téléphone ou votre ordinateur, sans rien à installer.</p>' +
+      '<div style="background:#f6f1ea;border-left:4px solid ' + T + ';border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0"><div style="font-weight:800;color:#8f3516;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">À quoi ça sert ?</div>' +
+      '<div style="' + li + '">📄 <strong>Vos documents</strong> : votre bail, votre état des lieux d’entrée (et de sortie le moment venu), à télécharger quand vous voulez.</div>' +
+      '<div style="' + li + '">🧾 <strong>Vos quittances de loyer</strong> : chaque mois payé, la quittance en PDF, sans avoir à la demander.</div>' +
+      '<div style="' + li + '">⚡ <strong>Votre électricité</strong> : vous saisissez l’index de votre compteur en 30 secondes, et vous retrouvez vos factures et l’historique de votre consommation.</div>' +
+      '<div style="margin:0">🏠 <strong>Votre logement</strong> : loyer, charges, et les coordonnées de votre bailleur.</div></div>' +
+      '<div style="font-weight:800;font-size:16px;margin:20px 0 10px">Comment vous connecter</div>' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">' +
+      step(1, 'Cliquez sur le bouton ci-dessous', 'Il vous ouvre la page de création de votre espace. Ce lien est personnel : ne le transférez pas.') +
+      step(2, 'Choisissez votre mot de passe', 'Au moins 8 caractères. Votre adresse e-mail (' + E(loc.email || '') + ') est déjà renseignée : c’est votre identifiant.') +
+      step(3, 'Ensuite, connectez-vous à tout moment', 'Avec votre adresse e-mail et votre mot de passe, depuis la même page. Astuce : ajoutez la page à l’écran d’accueil de votre téléphone.') + '</table>' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 18px"><tr><td bgcolor="' + T + '" style="background:' + T + ';border-radius:10px"><a href="' + E(url) + '" style="display:inline-block;padding:14px 28px;font-weight:800;font-size:15.5px;color:#ffffff;text-decoration:none">Créer mon espace locataire</a></td></tr></table>' +
+      '<p style="margin:0 0 12px;font-size:12.5px;color:#6b645b">Le bouton ne fonctionne pas ? Copiez cette adresse dans votre navigateur :<br><span style="word-break:break-all;color:#8f3516">' + E(url) + '</span></p>' +
+      '<p style="margin:0 0 12px;font-size:13px;color:#6b645b"><strong>Mot de passe oublié ?</strong> Sur la page de connexion, touchez « Mot de passe oublié » : vous recevrez un lien pour en choisir un nouveau. Vos données sont protégées : vous ne voyez que vos propres documents.</p>' +
+      '<p style="margin:16px 0 0">Pour toute question, répondez simplement à ce message.<br><br>Cordialement,<br><strong>' + E(nom) + '</strong></p>';
+    return DOCS.mailHtml({title: 'Votre espace locataire', body: body, sender: nom});
+  };
+  I.row = function(loc) {
+    var st = loc.auth_user_id ? '<span class="pill ok">Espace activé</span>' : loc.invite_code ? '<span class="pill wn">Invitation envoyée</span>' : '<span class="pill nt">Pas encore invité</span>';
+    var can = loc.email ? '' : ' disabled';
+    return '<div class="dc-row"><div><div class="dc-l">Espace locataire</div>' + st + (loc.email ? '' : ' <span class="dc-d">Ajoutez son e-mail pour l’inviter</span>') + '</div><div class="dc-a"><button class="btn btng btnsm" data-d="inv-prev" data-l="' + loc.id + '"' + can + '>Aperçu</button><button class="btn btnp btnsm" data-d="inv-send" data-l="' + loc.id + '"' + can + '>' + (loc.invite_code ? 'Renvoyer' : 'Inviter') + '</button></div></div>';
+  };
+  async function ensureCode(loc) {
+    if (loc.invite_code) return;
+    var code = genCode(), r = await SB.from('locataires').update({invite_code: code}).eq('id', loc.id);
+    if (r.error) throw new Error(/invite_code/.test(r.error.message || '') ? 'Base à mettre à jour (script SQL « espace locataire » à exécuter).' : r.error.message);
+    loc.invite_code = code;
+  }
+  I.preview = async function(loc, bien) {
+    try { await ensureCode(loc); } catch (e) { toast('Erreur', e.message); return; }
+    var ov = document.createElement('div'); ov.className = 'prv-ov';
+    ov.innerHTML = '<div class="prv-h"><b>Aperçu du mail</b><button class="btn btng btnsm">Fermer</button></div><iframe style="flex:1;width:100%;border:0;background:#fff;min-height:70vh"></iframe>';
+    ov.querySelector('iframe').srcdoc = I.html(loc, bien, DOCS.bailleur(), I.link(loc));
+    ov.querySelector('button').onclick = function() { document.body.removeChild(ov); };
+    document.body.appendChild(ov);
+  };
+  I.send = async function(loc, bien, btn) {
+    if (!loc.email) { toast('E-mail manquant', 'Ajoutez l’adresse e-mail du locataire.'); return false; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Envoi…'; }
+    try {
+      await ensureCode(loc);
+      var ow = DOCS.bailleur();
+      await DOCS.sendMail({to: loc.email, bcc: ow.email || CU.email, reply_to: ow.email || CU.email, subject: 'Votre espace locataire BailSmart', html: I.html(loc, bien, ow, I.link(loc))});
+      toast('Invitation envoyée', loc.email); return true;
+    } catch (e) { toast('Envoi impossible', e.message || String(e)); return false; }
+  };
+  return I;
 })();
 
 /* ===== Page "Documents" : baux et états des lieux par locataire ===== */
@@ -4757,7 +4906,7 @@ DOCS.EdlUI = (function() {
       var bien = biens.find(function(b) { return b.id === loc.bien_id; }), mine = ds.filter(function(x) { return x.locataire_id === loc.id; });
       var bail = mine.find(function(x) { return x.type === 'bail'; }), ein = mine.find(function(x) { return x.type === 'edl_entree'; }), eout = mine.find(function(x) { return x.type === 'edl_sortie'; });
       h += '<div class="card dc"><div class="dc-h"><div class="lc-av" style="background:linear-gradient(135deg,#C8502A,#E8895F)">' + E((loc.prenom || '?').charAt(0) + (loc.nom || '').charAt(0)) + '</div><div><div class="dc-n">' + E(loc.prenom + ' ' + loc.nom) + '</div><div class="dc-b">' + E(bien ? bien.nom : 'Aucun bien associé') + '</div></div></div>'
-        + row('Bail meublé', bail, loc.id, 'bail') + row('État des lieux d\'entrée', ein, loc.id, 'edl_entree') + row('État des lieux de sortie' + (!ein && !eout ? ' <span style="font-weight:400;color:var(--mu);font-size:12px">(entrée sur papier)</span>' : ''), eout, loc.id, 'edl_sortie') + '</div>';
+        + row('Bail meublé', bail, loc.id, 'bail') + row('État des lieux d\'entrée', ein, loc.id, 'edl_entree') + row('État des lieux de sortie' + (!ein && !eout ? ' <span style="font-weight:400;color:var(--mu);font-size:12px">(entrée sur papier)</span>' : ''), eout, loc.id, 'edl_sortie') + DOCS.Scan.rows(mine.filter(function(x) { return x.type === 'scan'; })) + DOCS.Scan.addButton(loc.id) + DOCS.Invite.row(loc) + '</div>';
     });
     box.innerHTML = h;
     box._ds = ds; box._locs = locs; box._biens = biens;
@@ -4768,6 +4917,25 @@ DOCS.EdlUI = (function() {
     var box = ge('doc-main'), a = el.getAttribute('data-d');
     if (a === 'copy') { try { await navigator.clipboard.writeText(DOCS.SQL); toast('Copié', 'Collez-le dans le SQL Editor de Supabase.'); } catch (x) { var pre = box.querySelector('.sqlbox'); var r = document.createRange(); r.selectNodeContents(pre); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); toast('Sélectionné', 'Copiez le texte sélectionné.'); } return; }
     if (a === 'recheck') return loadDocuments();
+    if (a === 'inv-prev' || a === 'inv-send') {
+      var il = (box._locs || []).find(function(l) { return l.id === el.getAttribute('data-l'); }), ib = (box._biens || []).find(function(b) { return il && b.id === il.bien_id; });
+      if (!il) return;
+      if (a === 'inv-prev') return DOCS.Invite.preview(il, ib);
+      if (!confirm('Envoyer l\'invitation à ' + il.email + ' ?')) return;
+      if (await DOCS.Invite.send(il, ib, el)) loadDocuments(); else { el.disabled = false; el.textContent = 'Inviter'; }
+      return;
+    }
+    if (a.indexOf('scan-') === 0) {
+      var sds = box._ds || [], sd = sds.find(function(x) { return x.id === el.getAttribute('data-id'); });
+      try {
+        if (a === 'scan-add') { var sl = (box._locs || []).find(function(l) { return l.id === el.getAttribute('data-l'); }); if (sl) DOCS.Scan.openAdd(sl, loadDocuments); return; }
+        if (!sd) return;
+        if (a === 'scan-open') return DOCS.Scan.open(sd);
+        if (a === 'scan-vis') { var v = await DOCS.Scan.toggle(sd); toast(v ? 'Visible par le locataire' : 'Masqué au locataire', ''); return loadDocuments(); }
+        if (a === 'scan-del') { if (confirm('Supprimer ce document ? Cette action est définitive.')) { await DOCS.Scan.remove(sd); toast('Document supprimé', ''); loadDocuments(); } return; }
+      } catch (err) { toast('Erreur', err.message || String(err)); }
+      return;
+    }
     var refresh = function() { loadDocuments(); };
     if (a === 'del') { if (confirm('Supprimer ce document ? Cette action est définitive.')) { var did = el.getAttribute('data-id'); try { var rr = await SB.from('dossiers').select('data').eq('id', did).single(); if (rr.data) await DOCS.removeFiles(DOCS.photoUrls(rr.data.data)); } catch (e) {} await DOCS.remove(did); refresh(); } return; }
     var ds = box._ds || [], locs = box._locs || [], biens = box._biens || [];
@@ -5229,6 +5397,7 @@ DOCS.EdlUI = (function() {
     h += newCard(c, biens, locs);
     h += histCard(biens, locs) + unlinkedCard(allBiens, imm);
     box.innerHTML = h; bind(box, imm, biens, locs, c);
+    tenantIdx(box, biens, locs);
     if (c.mode !== 'manuel' && c.auto_update !== false && (!c.last_check || Date.now() - new Date(c.last_check) > 7 * 864e5) && !X.busy) { X.busy = true; X.refresh(imm, false).then(function() { X.busy = false; loadElecSoft(); }); }
   };
   function loadElecSoft() { var p = ge('p-elec'); if (p && p.classList.contains('on')) window.loadElec(); }
@@ -5360,6 +5529,31 @@ DOCS.EdlUI = (function() {
     };
     inp.click();
   }
+  /* ---------- index saisis par les locataires (à valider) ---------- */
+  async function tenantIdx(box, biens, locs) {
+    try {
+      var ids = biens.map(function(b) { return b.id; });
+      var r = await SB.from('releves_locataire').select('*').eq('user_id', CU.id).eq('statut', 'a_valider');
+      var rows = ((r && r.data) || []).filter(function(x) { return ids.indexOf(x.bien_id) >= 0; });
+      if (!rows.length) return;
+      var h = '<div class="card" id="el-tidx" style="margin-bottom:14px;border:2px solid var(--ac)"><div class="ch"><div class="ct">Index envoyés par les locataires</div></div><div style="padding:0 18px 14px">';
+      rows.forEach(function(x) {
+        var b = biens.find(function(y) { return y.id === x.bien_id; }), loc = allLocs(locs).find(function(l) { return l.id === x.locataire_id; });
+        var v = x.idx != null ? 'index ' + N(x.idx, 0) : 'HP ' + N(x.hp, 0) + ' · HC ' + N(x.hc, 0);
+        h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd)"><div style="min-width:0"><div style="font-weight:600;font-size:14px">' + E(b ? b.nom : '') + ' · ' + (loc ? E(loc.prenom + ' ' + loc.nom) : '') + '</div><div style="font-size:12.5px;color:var(--mu)">Au ' + FD(x.date) + ' : ' + v + '</div></div><div style="display:flex;gap:6px"><button class="btn btnp btnsm el-tuse" data-id="' + x.id + '">Reprendre</button><button class="btn btng btnsm el-tno" data-id="' + x.id + '" aria-label="Ignorer">✕</button></div></div>';
+      });
+      h += '<p style="font-size:12px;color:var(--mu);margin-top:8px">« Reprendre » remplit le relevé ci-dessous : contrôlez, puis enregistrez.</p></div></div>';
+      var wrap = document.createElement('div'); wrap.innerHTML = h; box.insertBefore(wrap.firstChild, box.firstChild);
+      var set = function(bid, k, val) { var i = box.querySelector('.el-in[data-b="' + bid + '"][data-k="' + k + '"]'); if (i && val != null) { i.value = Math.round(val); i.dispatchEvent(new Event('input')); } };
+      box.querySelectorAll('.el-tuse').forEach(function(btn) { btn.onclick = function() {
+        var x = rows.find(function(y) { return y.id === btn.dataset.id; }); if (!x) return;
+        var dt = ge('el-date'); if (dt) { dt.value = String(x.date).slice(0, 10); dt.dispatchEvent(new Event('change')); }
+        set(x.bien_id, 'hp', x.hp != null ? x.hp : x.idx); set(x.bien_id, 'hc', x.hc); set(x.bien_id, 'idx', x.idx);
+        var lot = box.querySelector('.el-lot[data-b="' + x.bien_id + '"]'); if (lot) lot.scrollIntoView({behavior: 'smooth', block: 'center'});
+      }; });
+      box.querySelectorAll('.el-tno').forEach(function(btn) { btn.onclick = async function() { if (!confirm('Ignorer cet index ?')) return; await SB.from('releves_locataire').update({statut: 'refuse'}).eq('id', btn.dataset.id); window.loadElec(); }; });
+    } catch (e) {}
+  }
   async function saveAll(box, imm, c, biens, locs, btn) {
     var date = ge('el-date').value; if (!date) { toast('Relevé', 'Indiquez la date du relevé.'); return; }
     var todo = [], errs = [];
@@ -5385,6 +5579,7 @@ DOCS.EdlUI = (function() {
       X.rel.push(r.data);
       if (c.auto_send && !t.data.base && t.loc && t.data.vacance !== true) { try { await send(imm, c, r.data, biens, locs); sent++; } catch (e) { fail.push(e.message); } }
     }
+    try { for (var q = 0; q < todo.length; q++) await SB.from('releves_locataire').update({statut: 'valide'}).eq('bien_id', todo[q].b.id).eq('statut', 'a_valider').eq('date', date); } catch (e) {}
     toast('Relevé enregistré', (sent ? sent + ' email(s) envoyé(s). ' : '') + (fail.length ? fail[0] : ''));
     window.loadElec();
   }
