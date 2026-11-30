@@ -54,6 +54,27 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 .empty{padding:22px 18px;color:var(--mu);font-size:14px;text-align:center}
 .two{display:flex;gap:10px}.two .fg{flex:1}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1a17;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:99;max-width:90%;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--s2);color:var(--mu);white-space:nowrap}
+.chip.ok{background:var(--okb);color:var(--ok)}.chip.wn{background:var(--wnb);color:var(--wn)}.chip.dg{background:#fbe3e0;color:var(--dg)}.chip.nt{background:var(--s2);color:var(--mu)}
+.alert{background:#fbe3e0;border:1px solid #f1c3bc;color:#7a1d12;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45;cursor:pointer}
+.alert b{display:block;font-size:14.5px;margin-bottom:2px}.alert.soft{background:var(--wnb);border-color:#efd99a;color:#5c3d00}
+.cs{color:var(--mu);font-size:13px;margin-top:3px;line-height:1.4}
+.sec{padding:14px 18px 6px;font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--acd);border-top:1px solid var(--bd);background:#fcfaf7}
+.empty.sm{padding:12px 18px 16px;font-size:13px;text-align:left}
+.big{font-family:var(--fh);font-weight:800;font-size:32px;letter-spacing:-.8px;margin:4px 0 10px}.big small{font:600 13px var(--fb);color:var(--mu);margin-left:6px;letter-spacing:0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+.photo{display:block;border:2px dashed #d9c9b8;border-radius:16px;padding:14px;text-align:center;cursor:pointer;margin-bottom:12px;background:#fcfaf7}
+.photo input{display:none}.photo span{display:block;font-weight:800;color:var(--acd);font-size:15px}.photo small{display:block;color:var(--mu);font-size:12px;margin-top:4px}
+.prev{width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin:0 0 12px;background:#000}
+.bar{height:6px;background:var(--s2);border-radius:6px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:6px}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;margin:6px 0 12px;line-height:1.4}.chk input{margin-top:3px;accent-color:var(--ac)}
+.sub2{font-weight:800;font-size:14px;margin:14px 0 8px}
+.txt{font-size:14px;line-height:1.55;background:#fcfaf7;border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.rep{margin-top:6px;font-size:13px;background:var(--s2);border-radius:10px;padding:8px 10px}
+.dpe{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;color:#fff;font-weight:800;font-family:var(--fh)}
+.dpe.cA{background:#009B3A}.dpe.cB{background:#51B747}.dpe.cC{background:#C8D200}.dpe.cD{background:#F7B300}.dpe.cE{background:#EC6B08}.dpe.cF{background:#E03726}.dpe.cG{background:#9F1816}
+.cb a,.kv a{color:var(--acd);font-weight:700}
+textarea.fi{resize:vertical;font:inherit;line-height:1.45}select.fi{appearance:auto}
 </style></head><body><div id="app"></div>
 <script>window.__LOGO="data:image/png;base64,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";</script>
 <script>
@@ -907,6 +928,123 @@ DOCS.EdlUI = (function() {
   return U;
 })();
 
+/* ===== Documents importés (PDF / photos scannés) : stockage privé, visibles ou non par le locataire ===== */
+DOCS.Scan = (function() {
+  var S = {}, E = DOCS.esc, BUCKET = 'docs-locataires';
+  var KINDS = {bail: 'Bail', edl_entree: 'État des lieux d\'entrée', edl_sortie: 'État des lieux de sortie', inventaire: 'Inventaire du mobilier', caution: 'Acte de cautionnement', diagnostics: 'Diagnostics du logement (DPE…)', reglement: 'Règlement de l\'immeuble', autre: 'Autre document'};
+  S.KINDS = KINDS;
+  S.rows = function(list) {
+    if (!list.length) return '';
+    return list.map(function(d) {
+      var x = d.data || {}, vis = x.visible === true || x.visible === 'true';
+      return '<div class="dc-row"><div><div class="dc-l">' + E(x.titre || KINDS[x.kind] || 'Document') + '</div><span class="pill nt">Importé</span> <span class="dc-d">' + (x.date ? DOCS.fmtDate(x.date) : '') + '</span> <span class="pill ' + (vis ? 'ok' : 'wn') + '" style="margin-left:4px">' + (vis ? 'Visible par le locataire' : 'Masqué') + '</span></div>' +
+        '<div class="dc-a"><button class="btn btnp btnsm" data-d="scan-open" data-id="' + d.id + '">Ouvrir</button><button class="btn btng btnsm" data-d="scan-vis" data-id="' + d.id + '" aria-label="Visibilité">' + (vis ? '🙈' : '👁') + '</button><button class="btn btng btnsm" data-d="scan-del" data-id="' + d.id + '" aria-label="Supprimer">🗑</button></div></div>';
+    }).join('');
+  };
+  S.addButton = function(locId) {
+    return '<div class="dc-row"><div><div class="dc-l">Documents scannés</div><span class="dc-d" style="margin-left:0">Bail, état des lieux, inventaire, cautionnement, diagnostics, règlement… (PDF ou photos). Les fichiers sont compressés automatiquement.</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-add" data-l="' + locId + '">+ Importer</button></div></div>';
+  };
+  function pdfFromImages(files, onp) {
+    return DOCS.loadPdfLib().then(async function() {
+      var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:10px;height:10px;background:#fff'; host.textContent = ' '; document.body.appendChild(host);
+      var pdf; try { pdf = await html2pdf().set({jsPDF: {unit: 'mm', format: 'a4', compress: true}}).from(host).toPdf().get('pdf'); } finally { document.body.removeChild(host); }
+      if (!pdf) throw new Error('Outil PDF indisponible');
+      var W = 210, H = 297;
+      for (var i = 0; i < files.length; i++) {
+        if (onp) onp('Préparation des photos… ' + (i + 1) + '/' + files.length);
+        var u = await DOCS.resizeImage(files[i], 1600, 0.62);
+        var im = await new Promise(function(res, rej) { var m = new Image(); m.onload = function() { res(m); }; m.onerror = rej; m.src = u; });
+        var k = Math.min((W - 10) / im.width, (H - 10) / im.height), w = im.width * k, h = im.height * k;
+        if (i) pdf.addPage();
+        else while (pdf.getNumberOfPages() > 1) pdf.deletePage(pdf.getNumberOfPages());
+        pdf.addImage(u, 'JPEG', (W - w) / 2, (H - h) / 2, w, h, undefined, 'FAST');
+      }
+      return pdf.output('blob');
+    });
+  }
+  var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise(function(res, rej) { var sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js'; sc.onload = function() { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); }; sc.onerror = function() { rej(new Error('Outil de compression indisponible')); }; document.head.appendChild(sc); });
+  }
+  /* PDF scanné : chaque page est redessinée en ~150 dpi JPEG, on garde la version la plus légère */
+  async function compressPdf(file, onp) {
+    if (file.size < 700 * 1024) return file;
+    var lib = await loadPdfJs(); await DOCS.loadPdfLib();
+    var doc = await lib.getDocument({data: await file.arrayBuffer()}).promise, out = null;
+    var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:10px;height:10px;background:#fff'; host.textContent = ' '; document.body.appendChild(host);
+    try { out = await html2pdf().set({jsPDF: {unit: 'mm', format: 'a4', compress: true}}).from(host).toPdf().get('pdf'); } finally { document.body.removeChild(host); }
+    while (out.getNumberOfPages() > 1) out.deletePage(out.getNumberOfPages());
+    for (var p = 1; p <= doc.numPages; p++) {
+      if (onp) onp('Compression… page ' + p + '/' + doc.numPages);
+      var page = await doc.getPage(p), v0 = page.getViewport({scale: 1}), sc = Math.min(2.5, 1754 / Math.max(v0.width, v0.height));
+      var vp = page.getViewport({scale: sc}), cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+      await page.render({canvasContext: cx, viewport: vp}).promise;
+      var jpg = cv.toDataURL('image/jpeg', 0.62), wmm = v0.width * 25.4 / 72, hmm = v0.height * 25.4 / 72;
+      if (p > 1) out.addPage([wmm, hmm], wmm > hmm ? 'l' : 'p'); else { out.deletePage(1); out.addPage([wmm, hmm], wmm > hmm ? 'l' : 'p'); }
+      out.addImage(jpg, 'JPEG', 0, 0, wmm, hmm, undefined, 'FAST');
+      cv.width = cv.height = 0;
+    }
+    var blob = out.output('blob');
+    return blob.size < file.size * 0.9 ? blob : file;
+  }
+  S.compressPdf = compressPdf;
+  S.openAdd = function(loc, done) {
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(20,18,16,.55);z-index:9000;display:flex;align-items:flex-end;justify-content:center;overflow:auto';
+    var opts = Object.keys(KINDS).map(function(k) { return '<option value="' + k + '">' + KINDS[k] + '</option>'; }).join('');
+    ov.innerHTML = '<div style="background:var(--bg,#fff);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px 26px"><div style="font-weight:800;font-size:18px;margin-bottom:4px">Importer un document</div><div style="font-size:13px;color:var(--mu);margin-bottom:14px">' + E((loc.prenom || '') + ' ' + (loc.nom || '')) + '</div>' +
+      '<div class="fg"><label class="fl">Type</label><select class="fi" id="sc-kind">' + opts + '</select></div>' +
+      '<div class="fg"><label class="fl">Date du document</label><input class="fi" type="date" id="sc-date" value="' + (loc.date_entree || DOCS.today()) + '"></div>' +
+      '<div class="fg"><label class="fl">Fichier : un PDF, ou une ou plusieurs photos</label><input class="fi" type="file" id="sc-file" accept="application/pdf,image/*" multiple></div>' +
+      '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:6px 0 14px"><input type="checkbox" id="sc-vis" checked> Visible par le locataire dans son espace</label>' +
+      '<div id="sc-msg" style="font-size:13px;color:var(--dng,#b42318);min-height:18px;margin-bottom:6px"></div>' +
+      '<div style="display:flex;gap:8px"><button class="btn btng" id="sc-cancel" style="flex:1">Annuler</button><button class="btn btnp" id="sc-ok" style="flex:2">Importer</button></div></div>';
+    document.body.appendChild(ov);
+    var $ = function(i) { return ov.querySelector('#' + i); };
+    $('sc-cancel').onclick = function() { document.body.removeChild(ov); };
+    $('sc-ok').onclick = async function() {
+      var files = Array.prototype.slice.call($('sc-file').files || []), msg = $('sc-msg');
+      if (!files.length) { msg.textContent = 'Choisissez un fichier.'; return; }
+      var btn = $('sc-ok'); btn.disabled = true; btn.textContent = 'Import…'; msg.textContent = '';
+      try {
+        var blob;
+        var onp = function(t) { btn.textContent = t; }, orig = files.reduce(function(a, f) { return a + f.size; }, 0);
+        if (files.length === 1 && /pdf$/i.test(files[0].type || files[0].name)) { try { blob = await compressPdf(files[0], onp); } catch (ce) { blob = files[0]; } }
+        else if (files.some(function(f) { return !/^image\//.test(f.type); })) throw new Error('Mélange de PDF et de photos : importez-les séparément.');
+        else blob = await pdfFromImages(files, onp);
+        btn.textContent = 'Envoi…';
+        if (blob.size > 15 * 1048576) throw new Error('Fichier trop lourd (' + Math.round(blob.size / 1048576) + ' Mo, maximum 15 Mo).');
+        var kind = $('sc-kind').value, path = CU.id + '/' + loc.id + '/' + DOCS.uid() + '.pdf';
+        var up = await SB.storage.from(BUCKET).upload(path, blob, {contentType: 'application/pdf', upsert: false});
+        if (up.error) throw new Error(/bucket/i.test(up.error.message || '') ? 'Le stockage privé n\'est pas encore activé (script SQL à exécuter).' : (up.error.message || 'Envoi impossible'));
+        await DOCS.save({type: 'scan', bien_id: loc.bien_id, locataire_id: loc.id, statut: 'importe', data: {kind: kind, titre: KINDS[kind], date: $('sc-date').value, path: path, visible: $('sc-vis').checked, taille: blob.size}});
+        document.body.removeChild(ov); var sz = function(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo'; };
+        toast('Document importé', KINDS[kind] + ' · ' + sz(blob.size) + (blob.size < orig * 0.9 ? ' (au lieu de ' + sz(orig) + ')' : '')); if (done) done();
+      } catch (e) { msg.textContent = e.message || String(e); btn.disabled = false; btn.textContent = 'Importer'; }
+    };
+  };
+  S.open = async function(d) {
+    var w = window.open('', '_blank');
+    try {
+      var r = await SB.storage.from(BUCKET).createSignedUrl(d.data.path, 300);
+      if (r.error || !r.data) throw new Error('Fichier introuvable');
+      if (w) w.location = r.data.signedUrl || r.data.signedURL; else location.href = r.data.signedUrl;
+    } catch (e) { if (w) w.close(); toast('Erreur', e.message || String(e)); }
+  };
+  S.toggle = async function(d) {
+    var x = Object.assign({}, d.data); x.visible = !(x.visible === true || x.visible === 'true');
+    var r = await SB.from('dossiers').update({data: x, updated_at: new Date().toISOString()}).eq('id', d.id);
+    if (r.error) throw r.error; return x.visible;
+  };
+  S.remove = async function(d) {
+    try { await SB.storage.from(BUCKET).remove([d.data.path]); } catch (e) {}
+    return DOCS.remove(d.id);
+  };
+  return S;
+})();
+
 /* ===== Espace locataire BailSmart ===== */
 var SB = supabase.createClient('https://xixnesmwiumbdwmkefjf.supabase.co', 'sb_publishable_vPvjAzu8nYZXJnGPouGdIw_hJYlLE1f', {auth: {storageKey: 'bs-locataire-auth'}});
 var CU = null;
@@ -918,7 +1056,7 @@ function toast(t, m) {
 (function() {
   var E = DOCS.esc, F = DOCS.fmtE, FD = DOCS.fmtDate, LOGO = window.__LOGO || '';
   var Q = new URLSearchParams(location.search), CODE = Q.get('code') || '', PRE = Q.get('email') || '';
-  var S = {ov: null, loc: null, bien: null, owner: null, last: null, ds: [], pay: [], rl: [], tab: 'docs'};
+  var S = {ov: null, loc: null, bien: null, owner: null, last: null, ds: [], pay: [], rl: [], dem: [], tab: 'docs'};
   try { if (CODE) sessionStorage.setItem('bs_code', CODE); else CODE = sessionStorage.getItem('bs_code') || ''; } catch (e) {}
   var root = ge('app');
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -941,7 +1079,7 @@ function toast(t, m) {
   function authView(mode, note) {
     var h = '<div class="auth"><div class="logo"><img src="' + LOGO + '" alt=""><b>BailSmart</b><span>Espace locataire</span></div>';
     if (mode === 'signup') {
-      h += '<h2>Créer mon espace</h2><p class="s">Choisissez votre mot de passe pour accéder à vos documents, quittances et à la saisie de votre électricité.</p>' +
+      h += '<h2>Créer mon espace</h2><p class="s">Choisissez votre mot de passe pour accéder à vos documents, votre loyer, votre électricité et vos demandes.</p>' +
         '<div class="fg"><label class="fl">Adresse e-mail (celle de l’invitation)</label><input class="fi" id="a-mail" type="email" autocomplete="username" value="' + E(PRE) + '"></div>' +
         '<div class="fg"><label class="fl">Mot de passe (8 caractères minimum)</label><input class="fi" id="a-pw" type="password" autocomplete="new-password"></div>' +
         '<div class="fg"><label class="fl">Confirmez le mot de passe</label><input class="fi" id="a-pw2" type="password" autocomplete="new-password"></div>' +
@@ -958,7 +1096,7 @@ function toast(t, m) {
         '<div class="fg"><label class="fl">Confirmez le mot de passe</label><input class="fi" id="a-pw2" type="password" autocomplete="new-password"></div>' +
         '<div class="msg" id="a-msg">' + E(note || '') + '</div><button class="btn p" id="a-go" style="width:100%;padding:14px">Enregistrer</button>';
     } else {
-      h += '<h2>Connexion</h2><p class="s">Retrouvez vos documents, vos quittances et votre électricité.</p>' +
+      h += '<h2>Connexion</h2><p class="s">Retrouvez vos documents, votre loyer, votre électricité et vos demandes.</p>' +
         '<div class="fg"><label class="fl">Adresse e-mail</label><input class="fi" id="a-mail" type="email" autocomplete="username" value="' + E(PRE) + '"></div>' +
         '<div class="fg"><label class="fl">Mot de passe</label><input class="fi" id="a-pw" type="password" autocomplete="current-password"></div>' +
         '<div class="msg" id="a-msg">' + E(note || '') + '</div><button class="btn p" id="a-go" style="width:100%;padding:14px">Me connecter</button>' +
@@ -1010,10 +1148,11 @@ function toast(t, m) {
         if (c.data) { try { sessionStorage.removeItem('bs_code'); } catch (e) {} r = await SB.rpc('tenant_overview'); list = r.data || []; }
       }
       if (!list.length) { root.innerHTML = top(true) + '<div class="wrap"><div class="card"><div class="cb"><div class="ct" style="padding-top:12px">Compte non rattaché</div><p style="margin-top:8px;color:var(--mu)">Ce compte n’est relié à aucun logement. Utilisez le bouton du mail d’invitation reçu de votre bailleur, avec l’adresse e-mail à laquelle il a été envoyé. En cas de difficulté, contactez-le.</p></div></div></div>'; bindOut(); return; }
-      var o = list[0]; S.ov = list; S.loc = o.loc; S.bien = o.bien || {}; S.owner = o.owner || {}; S.last = o.last;
+      var o = list[0]; S.ov = list; S.loc = o.loc; S.bien = o.bien || {}; S.owner = o.owner || {}; S.last = o.last; S.dpe = o.dpe || null; S.infos = o.infos || {}; S.immeuble = o.immeuble || '';
       var d = await SB.from('dossiers').select('*').eq('locataire_id', S.loc.id); S.ds = (d.data || []);
       var p = await SB.from('paiements').select('*').eq('locataire_id', S.loc.id); S.pay = (p.data || []);
       var q = await SB.from('releves_locataire').select('*').eq('locataire_id', S.loc.id); S.rl = (q.data || []);
+      await reloadDem();
       render();
     } catch (e) { root.innerHTML = top(true) + '<div class="wrap"><div class="card"><div class="cb"><p style="padding-top:14px;color:var(--dg)">' + E(friendly(e)) + '</p></div></div></div>'; bindOut(); }
   }
@@ -1037,22 +1176,99 @@ function toast(t, m) {
     btn.disabled = false; btn.textContent = old;
   }
 
+  /* ---------- outils ---------- */
+  var WORKER = 'https://bailsmart.mikaeldonde.workers.dev', BUCKET = 'docs-locataires';
+  function ownerMail() { return (S.owner && (S.owner.email || S.owner.login_email)) || ''; }
+  function isMeuble() { var t = String(S.loc.type_bail || '') + ' ' + String(S.bien.type || ''); return /meubl|lmnp|lmp/i.test(t); }
+  function addMonths(iso, n) { var d = new Date(iso + 'T12:00:00'); var day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() !== day) d.setDate(0); return d.toISOString().slice(0, 10); }
+  function daysTo(iso) { return Math.round((new Date(iso + 'T12:00:00') - new Date(DOCS.today() + 'T12:00:00')) / 86400000); }
+  function chip(t, cls) { return '<span class="chip ' + (cls || '') + '">' + t + '</span>'; }
+  async function toJpegBlob(file) { var u = await DOCS.resizeImage(file, 1600, 0.62); return (await fetch(u)).blob(); }
+  async function upload(file, onp) {
+    var blob, ext;
+    if (/^image\//.test(file.type)) { blob = await toJpegBlob(file); ext = 'jpg'; }
+    else if (/pdf$/i.test(file.type || file.name)) { blob = file; try { if (DOCS.Scan && DOCS.Scan.compressPdf) blob = await DOCS.Scan.compressPdf(file, onp); } catch (e) { blob = file; } ext = 'pdf'; }
+    else throw new Error('Format non accepté : une photo ou un PDF.');
+    if (blob.size > 15 * 1048576) throw new Error('Fichier trop lourd (15 Mo maximum).');
+    var path = S.loc.user_id + '/' + S.loc.id + '/t/' + Date.now() + '-' + DOCS.uid() + '.' + ext;
+    var r = await SB.storage.from(BUCKET).upload(path, blob, {contentType: ext === 'pdf' ? 'application/pdf' : 'image/jpeg', upsert: false});
+    if (r.error) throw new Error(r.error.message || 'Envoi du fichier impossible');
+    return path;
+  }
+  async function openFile(path) {
+    var w = window.open('', '_blank');
+    try { var r = await SB.storage.from(BUCKET).createSignedUrl(path, 300); if (r.error || !r.data) throw new Error('Fichier introuvable'); var u = r.data.signedUrl || r.data.signedURL; if (w) w.location = u; else location.href = u; }
+    catch (e) { if (w) w.close(); toast('Erreur', e.message || String(e)); }
+  }
+  async function notifyOwner(subject, title, rowsHtml) {
+    var to = ownerMail(); if (!to) return;
+    var nom = S.loc.prenom + ' ' + S.loc.nom;
+    var body = '<p style="margin:0 0 12px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#1c1a17">Bonjour,</p><p style="margin:0 0 12px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#1c1a17"><strong>' + E(nom) + '</strong> (' + E(S.bien.nom || S.bien.adresse || '') + ') vient de vous transmettre depuis son espace locataire :</p>' + rowsHtml +
+      '<p style="margin:14px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#6b645b">Retrouvez et suivez cette demande dans BailSmart, page Documents. Pour lui répondre directement, répondez à ce message.</p>';
+    try { await DOCS.sendMail({to: to, reply_to: S.loc.email || undefined, subject: subject, html: DOCS.mailHtml({title: title, body: body, sender: 'Espace locataire'})}); } catch (e) {}
+  }
+  function mailRows(pairs) { return DOCS.mailTable(['', ''], pairs.filter(function(p) { return p[1]; }).map(function(p) { return ['<strong>' + p[0] + '</strong>', E(p[1]).replace(/\n/g, '<br>')]; })); }
+  function assurance() { return S.dem.filter(function(d) { return d.type === 'assurance' && d.statut !== 'remplace'; }).sort(function(a, b) { return String(b.created_at).localeCompare(String(a.created_at)); })[0] || null; }
+  function assuranceState() {
+    var a = assurance(); if (!a) return {st: 'none'};
+    var fin = (a.data || {}).fin; if (!fin) return {st: 'ok', a: a};
+    var n = daysTo(fin); return {st: n < 0 ? 'expired' : n <= 30 ? 'soon' : 'ok', a: a, fin: fin, n: n};
+  }
+  function banner() {
+    var s = assuranceState();
+    if (s.st === 'none') return '<div class="alert" data-go="dem"><b>Attestation d’assurance habitation à déposer</b>L’assurance habitation est obligatoire pour le locataire. Déposez votre attestation dans l’onglet Demandes.</div>';
+    if (s.st === 'expired') return '<div class="alert" data-go="dem"><b>Votre attestation d’assurance a expiré le ' + FD(s.fin) + '</b>Déposez la nouvelle attestation dans l’onglet Demandes.</div>';
+    if (s.st === 'soon') return '<div class="alert soft" data-go="dem"><b>Votre attestation d’assurance expire le ' + FD(s.fin) + '</b>Pensez à déposer la nouvelle dès que vous l’avez.</div>';
+    return '';
+  }
+
   /* ---------- vues ---------- */
   var KIND = {bail: 'Mon bail', edl_entree: 'État des lieux d’entrée', edl_sortie: 'État des lieux de sortie'};
+  var SEC = {bail: 'c', edl_entree: 'c', edl_sortie: 'c', inventaire: 'c', caution: 'c', diagnostics: 'g', reglement: 'g', autre: 'a'};
   function docsView() {
-    var rows = '', list = S.ds.filter(function(d) { return d.type === 'bail' || d.type === 'edl_entree' || d.type === 'edl_sortie' || d.type === 'scan'; });
+    var groups = {c: '', q: '', g: '', a: ''};
+    var list = S.ds.filter(function(d) { return d.type === 'bail' || d.type === 'edl_entree' || d.type === 'edl_sortie' || d.type === 'scan'; });
     var ord = {bail: 0, edl_entree: 1, edl_sortie: 2, scan: 3};
     list.sort(function(a, b) { return ord[a.type] - ord[b.type] || String(b.created_at).localeCompare(String(a.created_at)); });
     list.forEach(function(d) {
       var x = d.data || {}, title = d.type === 'scan' ? (x.titre || 'Document') : KIND[d.type], dt = d.type === 'scan' ? x.date : (d.type === 'bail' ? (x.duree && x.duree.effet) : x.date);
-      rows += '<div class="row"><div><div class="l">' + E(title) + '</div><div class="d">' + (dt ? FD(dt) : '') + (d.type === 'scan' ? ' · document scanné' : '') + '</div></div><button class="btn p sm" data-a="doc" data-id="' + d.id + '">Télécharger</button></div>';
+      var g = d.type === 'scan' ? (SEC[x.kind] || 'a') : 'c';
+      groups[g] += '<div class="row"><div><div class="l">' + E(title) + '</div><div class="d">' + (dt ? FD(dt) : '') + (d.type === 'scan' ? (dt ? ' · ' : '') + 'PDF' : '') + '</div></div><button class="btn p sm" data-a="doc" data-id="' + d.id + '">Télécharger</button></div>';
     });
-    return '<div class="card"><div class="ch"><div class="ct">Mes documents</div></div><div style="height:8px"></div>' + (rows || '<div class="empty" style="border-top:1px solid var(--bd)">Aucun document disponible pour l’instant. Ils apparaîtront ici dès que votre bailleur les aura finalisés.</div>') + '</div>';
+    S.pay.filter(function(p) { return p.statut === 'ok'; }).sort(function(a, b) { return String(b.mois).localeCompare(String(a.mois)); }).forEach(function(p) {
+      groups.q += '<div class="row"><div><div class="l">Quittance · ' + E(moisLabel(p.mois)) + '</div><div class="d">' + F(p.montant) + ' encaissés</div></div><button class="btn p sm" data-a="quit" data-id="' + p.id + '">Télécharger</button></div>';
+    });
+    if (S.dpe && S.dpe.classe) groups.g = '<div class="row"><div><div class="l">Diagnostic de performance énergétique</div><div class="d">Classe <b>' + E(S.dpe.classe) + '</b>' + (S.dpe.date_expiration ? ' · valable jusqu’au ' + FD(S.dpe.date_expiration) : '') + '</div></div><span class="dpe c' + E(S.dpe.classe) + '">' + E(S.dpe.classe) + '</span></div>' + groups.g;
+    var a = assurance(); if (a && a.photo_path) groups.a = '<div class="row"><div><div class="l">Mon attestation d’assurance</div><div class="d">' + ((a.data || {}).fin ? 'valable jusqu’au ' + FD(a.data.fin) : 'déposée le ' + FD(String(a.created_at).slice(0, 10))) + '</div></div><button class="btn sm" data-a="file" data-p="' + E(a.photo_path) + '">Ouvrir</button></div>' + groups.a;
+    var sec = function(t, h, empty) { return '<div class="sec">' + t + '</div>' + (h || '<div class="empty sm">' + empty + '</div>'); };
+    return '<div class="card"><div class="ch"><div class="ct">Mon classeur</div><div class="cs">Tous vos documents de location, au même endroit.</div></div>' +
+      sec('Contrat et états des lieux', groups.c, 'Votre bail et vos états des lieux apparaîtront ici dès que votre bailleur les aura déposés.') +
+      sec('Quittances de loyer', groups.q, 'Chaque quittance apparaît ici automatiquement une fois le loyer du mois encaissé.') +
+      sec('Diagnostics et règlement', groups.g, 'Aucun diagnostic déposé pour l’instant.') +
+      (groups.a ? sec('Autres documents', groups.a) : '') + '</div>';
   }
-  function quitView() {
-    var list = S.pay.filter(function(p) { return p.statut === 'ok'; }).sort(function(a, b) { return String(b.mois).localeCompare(String(a.mois)); }), rows = '';
-    list.forEach(function(p) { rows += '<div class="row"><div><div class="l">Quittance · ' + E(moisLabel(p.mois)) + '</div><div class="d">' + F(p.montant) + ' encaissés</div></div><button class="btn p sm" data-a="quit" data-id="' + p.id + '">Télécharger</button></div>'; });
-    return '<div class="card"><div class="ch"><div class="ct">Mes quittances de loyer</div></div><div style="height:8px"></div>' + (rows || '<div class="empty" style="border-top:1px solid var(--bd)">Aucune quittance pour l’instant. Chaque quittance apparaît ici une fois le loyer du mois encaissé.</div>') + '</div>';
+  function loyerView() {
+    var l = S.loc, b = S.bien, o = S.owner || {}, loyer = Number(l.loyer) || Number(b.loyer) || 0, ch = l.charges != null && l.charges !== '' ? Number(l.charges) || 0 : Number(b.charges) || 0;
+    var total = loyer + ch, jour = Math.min(28, Math.max(1, parseInt(l.jour_echeance, 10) || 1)), now = DOCS.today(), mois = now.slice(0, 7);
+    var paid = S.pay.find(function(p) { return p.mois === mois && p.statut === 'ok'; }), due = mois + '-' + ('0' + jour).slice(-2);
+    var st = paid ? chip('Payé', 'ok') + ' <span class="d">encaissé, merci</span>' : now > due ? chip('En attente', 'wn') + ' <span class="d">échéance passée le ' + FD(due) + '</span>' : chip('À régler', '') + ' <span class="d">avant le ' + FD(due) + '</span>';
+    var h = '<div class="card"><div class="ch"><div class="ct">Mon loyer</div></div><div class="cb">' +
+      '<div class="big">' + F(total) + '<small>par mois</small></div>' +
+      '<div class="kv"><span>Loyer hors charges</span><span>' + F(loyer) + '</span></div>' + (ch ? '<div class="kv"><span>Provision pour charges</span><span>' + F(ch) + '</span></div>' : '') +
+      '<div class="kv"><span>Échéance</span><span>le ' + (jour === 1 ? '1er' : jour) + ' de chaque mois</span></div>' +
+      '<div class="kv"><span>' + E(moisLabel(mois).replace(/^./, function(c) { return c.toUpperCase(); })) + '</span><span>' + st + '</span></div></div></div>';
+    var hist = '';
+    for (var i = 1; i <= 6; i++) { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); var m = d.toISOString().slice(0, 7); if (l.date_entree && m < String(l.date_entree).slice(0, 7)) break; var ok = S.pay.some(function(p) { return p.mois === m && p.statut === 'ok'; }); hist += '<div class="row"><div class="l" style="font-weight:600">' + E(moisLabel(m)) + '</div>' + (ok ? chip('Payé', 'ok') : chip('Non enregistré', 'nt')) + '</div>'; }
+    if (hist) h += '<div class="card"><div class="ch"><div class="ct">Mes derniers loyers</div></div><div style="height:6px"></div>' + hist + '</div>';
+    h += '<div class="card"><div class="ch"><div class="ct">Payer par virement</div></div><div class="cb">' + (o.iban ?
+      '<div class="kv"><span>Titulaire</span><span>' + E(o.titulaire || o.nom || '') + '</span></div><div class="kv"><span>IBAN</span><span class="mono">' + E(o.iban) + '</span></div>' + (o.bic ? '<div class="kv"><span>BIC</span><span class="mono">' + E(o.bic) + '</span></div>' : '') +
+      '<div class="kv"><span>Libellé conseillé</span><span>Loyer ' + E(moisLabel(mois)) + ' ' + E(l.nom || '') + '</span></div><button class="btn sm" data-a="copyiban" style="margin-top:10px">Copier l’IBAN</button>' :
+      '<p class="d" style="color:var(--mu);font-size:13.5px">Votre bailleur ne les a pas encore renseignées : contactez-le pour connaître ses coordonnées bancaires.</p>') + '</div></div>';
+    var dg = Number(l.depot_garantie) || 0, ds = l.depot_statut || (dg ? 'verse' : '');
+    var dst = {verse: 'Conservé par votre bailleur pendant la location', restitue: 'Restitué intégralement' + (l.depot_date ? ' le ' + FD(l.depot_date) : ''), partiel: 'Restitué partiellement : ' + F(l.depot_restitue) + (l.depot_date ? ' le ' + FD(l.depot_date) : ''), retenu: 'Retenu' + (l.depot_date ? ' (décision du ' + FD(l.depot_date) + ')' : '')}[ds] || 'Non renseigné';
+    h += '<div class="card"><div class="ch"><div class="ct">Dépôt de garantie</div></div><div class="cb"><div class="kv"><span>Montant versé</span><span>' + (dg ? F(dg) : '—') + '</span></div><div class="kv"><span>Situation</span><span>' + dst + '</span></div>' +
+      '<p style="font-size:12.5px;color:var(--mu);margin-top:10px">À votre départ, le dépôt est restitué dans un délai d’un mois si l’état des lieux de sortie est conforme à celui d’entrée, deux mois sinon (déduction faite des sommes justifiées).</p></div></div>';
+    return h;
   }
   function elecView() {
     var L = S.last, h = '', pend = S.rl.filter(function(r) { return r.statut === 'a_valider'; })[0];
@@ -1062,43 +1278,105 @@ function toast(t, m) {
       var hp = L.mode === 'hphc';
       h += '<p style="color:var(--mu);font-size:13.5px;margin-bottom:12px">Dernier relevé le <b>' + FD(L.date) + '</b> : ' + (hp ? 'heures pleines <b>' + N(L.hp) + '</b> · heures creuses <b>' + N(L.hc) + '</b>' : 'index <b>' + N(L.idx) + '</b>') + '.</p>';
       if (pend) h += '<div class="note"><b>Index envoyé le ' + FD(String(pend.created_at).slice(0, 10)) + '</b> (au ' + FD(pend.date) + ' : ' + (pend.idx != null ? N(pend.idx) : 'HP ' + N(pend.hp) + ' · HC ' + N(pend.hc)) + '). Il est en attente de validation par votre bailleur. Vous pouvez le remplacer en saisissant de nouveaux index.</div>';
-      h += '<div class="fg"><label class="fl">Date du relevé</label><input class="fi" type="date" id="e-date" value="' + DOCS.today() + '"></div>' +
+      h += '<label class="photo" for="e-photo"><input type="file" id="e-photo" accept="image/*" capture="environment"><span id="e-ph-t">📷 Photographier mon compteur</span><small>L’index est lu automatiquement sur la photo. Vérifiez-le avant d’envoyer.</small></label><img id="e-prev" class="prev" alt="" style="display:none">' +
+        '<div class="fg"><label class="fl">Date du relevé</label><input class="fi" type="date" id="e-date" value="' + DOCS.today() + '"></div>' +
         (hp ? '<div class="two"><div class="fg"><label class="fl">Heures pleines (HP)</label><input class="fi" id="e-hp" inputmode="numeric"></div><div class="fg"><label class="fl">Heures creuses (HC)</label><input class="fi" id="e-hc" inputmode="numeric"></div></div>' : '<div class="fg"><label class="fl">Index du compteur</label><input class="fi" id="e-idx" inputmode="numeric"></div>') +
         '<div class="msg" id="e-msg"></div><button class="btn p" id="e-go" style="width:100%;padding:14px">Envoyer mon index</button>' +
         '<p style="font-size:12.5px;color:var(--mu);margin-top:10px">Relevez les chiffres affichés sur votre compteur (sans la virgule ni les décimales). Votre bailleur contrôle l’index puis vous envoie le décompte de votre consommation.</p>';
     }
     h += '</div></div>';
-    var sent = S.ds.filter(function(d) { return d.type === 'elec_releve' && d.statut === 'envoye'; }).sort(function(a, b) { return String((b.data || {}).date).localeCompare(String((a.data || {}).date)); }), rows = '';
-    sent.forEach(function(d) { var x = d.data || {}; rows += '<div class="row"><div><div class="l">' + (x.kind === 'cloture' ? 'Décompte de sortie' : 'Relevé du ' + FD(x.date)) + '</div><div class="d">' + (x.prev_date ? 'du ' + FD(x.prev_date) + ' au ' + FD(x.date) + ' · ' : '') + N(x.kwh) + ' kWh</div></div><div style="font-weight:800;color:var(--acd);font-family:var(--fh);font-size:17px">' + F(x.total) + '</div></div>'; });
+    var sent = S.ds.filter(function(d) { return d.type === 'elec_releve' && d.statut === 'envoye'; }).sort(function(a, b) { return String((b.data || {}).date).localeCompare(String((a.data || {}).date)); }), rows = '', mx = 0;
+    sent.forEach(function(d) { mx = Math.max(mx, Number((d.data || {}).kwh) || 0); });
+    sent.forEach(function(d) { var x = d.data || {}, w = mx ? Math.max(4, Math.round((Number(x.kwh) || 0) / mx * 100)) : 0; rows += '<div class="row"><div style="flex:1"><div class="l">' + (x.kind === 'cloture' ? 'Décompte de sortie' : 'Relevé du ' + FD(x.date)) + '</div><div class="d">' + (x.prev_date ? 'du ' + FD(x.prev_date) + ' au ' + FD(x.date) + ' · ' : '') + N(x.kwh) + ' kWh</div><div class="bar"><i style="width:' + w + '%"></i></div></div><div style="font-weight:800;color:var(--acd);font-family:var(--fh);font-size:17px">' + F(x.total) + '</div></div>'; });
     h += '<div class="card"><div class="ch"><div class="ct">Mes relevés de consommation</div></div><div style="height:8px"></div>' + (rows || '<div class="empty" style="border-top:1px solid var(--bd)">Aucun relevé pour l’instant.</div>') + '</div>';
     return h;
   }
+  var CATS = ['Fuite d’eau / plomberie', 'Électricité', 'Chauffage / eau chaude', 'Serrurerie / porte / fenêtre', 'Électroménager', 'Humidité / moisissures', 'Nuisibles', 'Autre'];
+  var DST = {nouveau: ['Envoyée', 'nt'], en_cours: ['En cours', 'wn'], resolu: ['Résolue', 'ok'], pris: ['Prise en compte', 'ok'], refuse: ['Refusée', 'dg']};
+  function demView() {
+    var s = assuranceState(), h = '';
+    h += '<div class="card"><div class="ch"><div class="ct">Assurance habitation</div><div class="cs">Obligatoire pour le locataire : déposez votre attestation chaque année.</div></div><div class="cb">' +
+      (s.a ? '<div class="kv"><span>Attestation actuelle</span><span>' + (s.fin ? (s.st === 'expired' ? chip('Expirée le ' + FD(s.fin), 'dg') : s.st === 'soon' ? chip('Expire le ' + FD(s.fin), 'wn') : chip('Valable jusqu’au ' + FD(s.fin), 'ok')) : chip('Déposée', 'ok')) + '</span></div>' + (s.a.photo_path ? '<button class="btn sm" data-a="file" data-p="' + E(s.a.photo_path) + '" style="margin:4px 0 10px">Voir mon attestation</button>' : '') : '<div class="note">Aucune attestation déposée pour l’instant.</div>') +
+      '<div class="sub2">' + (s.a ? 'Déposer une nouvelle attestation' : 'Déposer mon attestation') + '</div>' +
+      '<div class="two"><div class="fg"><label class="fl">Assureur</label><input class="fi" id="as-ass" placeholder="ex. MAIF"></div><div class="fg"><label class="fl">Valable jusqu’au</label><input class="fi" type="date" id="as-fin"></div></div>' +
+      '<div class="fg"><label class="fl">Attestation (PDF ou photo)</label><input class="fi" type="file" id="as-file" accept="application/pdf,image/*"></div><div class="msg" id="as-msg"></div><button class="btn p" id="as-go" style="width:100%">Envoyer l’attestation</button></div></div>';
+    h += '<div class="card"><div class="ch"><div class="ct">Signaler un problème</div><div class="cs">Fuite, panne, équipement cassé… Votre bailleur est prévenu par e-mail et vous suivez la demande ici.</div></div><div class="cb">' +
+      '<div class="fg"><label class="fl">Type de problème</label><select class="fi" id="in-cat">' + CATS.map(function(c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
+      '<div class="fg"><label class="fl">Description</label><textarea class="fi" id="in-txt" rows="4" placeholder="Où ? Depuis quand ? Qu’avez-vous constaté ?"></textarea></div>' +
+      '<label class="chk"><input type="checkbox" id="in-urg"> C’est urgent (dégât des eaux, plus de chauffage, logement non fermé…)</label>' +
+      '<div class="fg"><label class="fl">Photo (facultatif)</label><input class="fi" type="file" id="in-photo" accept="image/*"></div><div class="msg" id="in-msg"></div><button class="btn p" id="in-go" style="width:100%">Envoyer à mon bailleur</button></div></div>';
+    var mine = S.dem.filter(function(d) { return d.type === 'incident' || d.type === 'preavis'; }).sort(function(a, b) { return String(b.created_at).localeCompare(String(a.created_at)); }), rows = '';
+    mine.forEach(function(d) { var st = DST[d.statut] || DST.nouveau; rows += '<div class="row" style="align-items:flex-start"><div style="flex:1"><div class="l">' + E(d.titre || (d.type === 'preavis' ? 'Préavis de départ' : 'Demande')) + '</div><div class="d">Envoyée le ' + FD(String(d.created_at).slice(0, 10)) + '</div>' + (d.reponse ? '<div class="rep"><b>Réponse de votre bailleur :</b> ' + E(d.reponse) + '</div>' : '') + '</div>' + chip(st[0], st[1]) + '</div>'; });
+    if (rows) h += '<div class="card"><div class="ch"><div class="ct">Suivi de mes demandes</div></div><div style="height:6px"></div>' + rows + '</div>';
+    var pre = S.dem.find(function(d) { return d.type === 'preavis' && d.statut !== 'refuse'; }), mois = isMeuble() ? 1 : 3;
+    h += '<div class="card"><div class="ch"><div class="ct">Je quitte le logement</div><div class="cs">Prévenez votre bailleur de votre départ et proposez une date pour l’état des lieux de sortie.</div></div><div class="cb">';
+    if (pre) { var x = pre.data || {}; h += '<div class="note"><b>Préavis transmis le ' + FD(String(pre.created_at).slice(0, 10)) + '</b><br>Départ prévu le ' + FD(x.depart) + (x.edl ? '<br>État des lieux de sortie proposé : ' + E(x.edl) : '') + '</div>'; }
+    else {
+      var def = addMonths(DOCS.today(), mois);
+      h += '<p style="font-size:13.5px;color:var(--mu);margin-bottom:10px">Durée du préavis : <b>' + (mois === 1 ? '1 mois (logement meublé)' : '3 mois, ou 1 mois en zone tendue ou dans certains cas prévus par la loi') + '</b>, à compter de la réception de votre courrier par le bailleur.</p>' +
+        '<div class="fg"><label class="fl">Date de départ souhaitée</label><input class="fi" type="date" id="pr-dep" value="' + def + '"></div>' +
+        '<div class="fg"><label class="fl">Disponibilités pour l’état des lieux de sortie</label><input class="fi" id="pr-edl" placeholder="ex. le samedi matin, ou le 28 après 17 h"></div>' +
+        '<div class="fg"><label class="fl">Nouvelle adresse (pour la restitution du dépôt de garantie)</label><input class="fi" id="pr-adr"></div>' +
+        '<div class="fg"><label class="fl">Message (facultatif)</label><textarea class="fi" id="pr-msg" rows="3"></textarea></div>' +
+        '<label class="chk"><input type="checkbox" id="pr-ok"> Je confirme vouloir quitter le logement</label>' +
+        '<p style="font-size:12px;color:var(--mu);margin:6px 0 10px">Ce formulaire prévient votre bailleur. Pour être valable, le congé doit lui être notifié par lettre recommandée avec accusé de réception (y compris électronique), par acte de commissaire de justice ou remis en main propre contre émargement.</p>' +
+        '<div class="msg" id="pr-msg2"></div><button class="btn p" id="pr-go" style="width:100%">Prévenir mon bailleur</button>';
+    }
+    return h + '</div></div>';
+  }
   function logView() {
-    var b = S.bien, l = S.loc, o = S.owner, kv = function(a, c) { return c ? '<div class="kv"><span>' + a + '</span><span>' + c + '</span></div>' : ''; };
-    return '<div class="card"><div class="ch"><div class="ct">Mon logement</div></div><div class="cb">' + kv('Logement', E(b.nom || '')) + kv('Adresse', E(b.adresse || '')) + kv('Type', E(b.type || '') + (b.surface ? ' · ' + N(b.surface, 2) + ' m²' : '')) + kv('Entrée dans les lieux', l.date_entree ? FD(l.date_entree) : '') + kv('Loyer mensuel', l.loyer ? F(l.loyer) : '') + kv('Provision pour charges', b.charges ? F(b.charges) : '') + '</div></div>' +
-      '<div class="card"><div class="ch"><div class="ct">Mon bailleur</div></div><div class="cb">' + kv('Nom', E(o.nom || '')) + kv('Adresse', E(o.adresse || '')) + kv('E-mail', o.email ? '<a href="mailto:' + E(o.email) + '" style="color:var(--acd)">' + E(o.email) + '</a>' : '') + kv('Téléphone', o.telephone ? '<a href="tel:' + E(o.telephone) + '" style="color:var(--acd)">' + E(o.telephone) + '</a>' : '') + '</div></div>';
+    var b = S.bien, l = S.loc, o = S.owner || {}, inf = S.infos || {}, kv = function(a, c) { return c ? '<div class="kv"><span>' + a + '</span><span>' + c + '</span></div>' : ''; };
+    var pre = function(t) { return '<div class="txt">' + E(t).replace(/\n/g, '<br>') + '</div>'; };
+    var h = '';
+    if (inf.consignes || inf.urgences || inf.compteurs) h += '<div class="card"><div class="ch"><div class="ct">Infos pratiques</div></div><div class="cb">' +
+      (inf.consignes ? '<div class="sub2">Consignes du logement</div>' + pre(inf.consignes) : '') + (inf.compteurs ? '<div class="sub2">Compteurs et équipements</div>' + pre(inf.compteurs) : '') + (inf.urgences ? '<div class="sub2">Numéros utiles</div>' + pre(inf.urgences) : '') + '</div></div>';
+    h += '<div class="card"><div class="ch"><div class="ct">Urgences</div></div><div class="cb"><div class="kv"><span>Pompiers</span><span><a href="tel:18">18</a></span></div><div class="kv"><span>SAMU</span><span><a href="tel:15">15</a></span></div><div class="kv"><span>Numéro d’urgence européen</span><span><a href="tel:112">112</a></span></div><div class="kv"><span>Urgence gaz (GRDF)</span><span><a href="tel:0800473333">0 800 47 33 33</a></span></div>' + (function() { var m = String(b.adresse || '').match(/\b(\d{2})\d{3}\b/); return m ? '<div class="kv"><span>Dépannage électricité (Enedis)</span><span><a href="tel:09726750' + m[1] + '">09 726 750 ' + m[1] + '</a></span></div>' : ''; })() + '</div></div>';
+    h += '<div class="card"><div class="ch"><div class="ct">Mon logement</div></div><div class="cb">' + kv('Logement', E(b.nom || '')) + kv('Immeuble', E(S.immeuble || '')) + kv('Adresse', E(b.adresse || '')) + kv('Type', E(b.type || '') + (b.surface ? ' · ' + N(b.surface, 2) + ' m²' : '')) + kv('Entrée dans les lieux', l.date_entree ? FD(l.date_entree) : '') + kv('Performance énergétique', S.dpe && S.dpe.classe ? 'Classe ' + E(S.dpe.classe) : '') + '</div></div>' +
+      '<div class="card"><div class="ch"><div class="ct">Mon bailleur</div></div><div class="cb">' + kv('Nom', E(o.nom || '')) + kv('Adresse', E(o.adresse || '')) + kv('E-mail', ownerMail() ? '<a href="mailto:' + E(ownerMail()) + '">' + E(ownerMail()) + '</a>' : '') + kv('Téléphone', o.telephone ? '<a href="tel:' + E(o.telephone) + '">' + E(o.telephone) + '</a>' : '') + '</div></div>';
+    return h;
   }
   function render() {
-    var tabs = [['docs', 'Documents'], ['quit', 'Quittances'], ['elec', 'Électricité'], ['log', 'Logement']];
+    var tabs = [['docs', 'Documents'], ['loyer', 'Loyer'], ['elec', 'Électricité'], ['dem', 'Demandes'], ['log', 'Logement']];
+    var v = {docs: docsView, loyer: loyerView, elec: elecView, dem: demView, log: logView}[S.tab] || docsView;
     var h = top(true) + '<div class="wrap"><div class="hello">Bonjour ' + E(S.loc.prenom || '') + '</div><div class="sub">' + E(S.bien.adresse || S.bien.nom || '') + '</div><div class="tabs">' + tabs.map(function(t) { return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      (S.tab === 'docs' ? docsView() : S.tab === 'quit' ? quitView() : S.tab === 'elec' ? elecView() : logView()) + '</div>';
+      (S.tab !== 'dem' ? banner() : '') + v() + '</div>';
     root.innerHTML = h; bindOut();
-    root.querySelectorAll('.tab').forEach(function(t) { t.onclick = function() { S.tab = t.dataset.t; render(); }; });
+    root.querySelectorAll('.tab').forEach(function(t) { t.onclick = function() { S.tab = t.dataset.t; render(); window.scrollTo(0, 0); }; });
+    root.querySelectorAll('[data-go]').forEach(function(t) { t.onclick = function() { S.tab = t.dataset.go; render(); window.scrollTo(0, 0); }; });
     root.querySelectorAll('[data-a]').forEach(function(b) { b.onclick = function() { act(b); }; });
     var go = ge('e-go'); if (go) go.onclick = sendIndex;
+    var ph = ge('e-photo'); if (ph) ph.onchange = readMeter;
+    if (ge('as-go')) ge('as-go').onclick = sendAssurance;
+    if (ge('in-go')) ge('in-go').onclick = sendIncident;
+    if (ge('pr-go')) ge('pr-go').onclick = sendPreavis;
   }
   async function act(b) {
     var a = b.dataset.a, id = b.dataset.id;
+    if (a === 'file') return openFile(b.dataset.p);
+    if (a === 'copyiban') { try { await navigator.clipboard.writeText(String(S.owner.iban).replace(/\s/g, '')); toast('IBAN copié', ''); } catch (e) { toast('Copie impossible', 'Sélectionnez l’IBAN à la main.'); } return; }
     if (a === 'quit') { var p = S.pay.find(function(x) { return x.id === id; }); if (p) await pdf(b, quittanceHtml(p), 'Quittance-' + p.mois + '.pdf'); return; }
     var d = S.ds.find(function(x) { return x.id === id; }); if (!d) return;
-    if (d.type === 'scan') {
-      var w = window.open('', '_blank');
-      try { var r = await SB.storage.from('docs-locataires').createSignedUrl(d.data.path, 300); if (r.error || !r.data) throw new Error('Fichier introuvable'); var u = r.data.signedUrl || r.data.signedURL; if (w) w.location = u; else location.href = u; }
-      catch (e) { if (w) w.close(); toast('Erreur', e.message || String(e)); }
-      return;
-    }
+    if (d.type === 'scan') return openFile(d.data.path);
     if (d.type === 'bail') return pdf(b, DOCS.BailUI.fullHtml(d.data), DOCS.BailUI.fname(d.data));
     return pdf(b, DOCS.Edl.html(d.data), DOCS.EdlUI.fname(d.data));
+  }
+  async function reloadDem() { var r = await SB.from('demandes_locataire').select('*').eq('locataire_id', S.loc.id); S.dem = r.data || []; }
+  async function readMeter() {
+    var f = ge('e-photo').files[0], t = ge('e-ph-t'), msg = ge('e-msg'); if (!f) return;
+    msg.className = 'msg'; msg.textContent = ''; t.textContent = 'Lecture de la photo…';
+    try {
+      S.photo = await toJpegBlob(f);
+      var url = URL.createObjectURL(S.photo), pv = ge('e-prev'); pv.src = url; pv.style.display = 'block';
+      var b64 = await DOCS.blobToB64(S.photo);
+      var r = await fetch(WORKER, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'read_meter', image_base64: b64, media_type: 'image/jpeg'})});
+      var j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || 'Lecture impossible');
+      var vals = j.valeurs || [], hp = S.last.mode === 'hphc', get = function(k) { var x = vals.find(function(v) { return v.libelle === k; }); return x ? x.valeur : null; };
+      if (!vals.length) throw new Error('Index illisible sur la photo');
+      if (hp) { var a = get('HP'), c = get('HC'); if (a == null && c == null && vals.length >= 2) { a = vals[0].valeur; c = vals[1].valeur; } if (a != null) ge('e-hp').value = a; if (c != null) ge('e-hc').value = c; }
+      else { var v = get('TOTAL'); if (v == null) v = vals[0].valeur; ge('e-idx').value = v; }
+      t.textContent = '📷 Reprendre la photo';
+      msg.className = 'msg ok'; msg.textContent = 'Index lu sur la photo' + (j.confiance && j.confiance !== 'haute' ? ' (lecture ' + j.confiance + ' : vérifiez bien)' : '') + '. Vérifiez-le avant d’envoyer.';
+    } catch (e) { t.textContent = '📷 Reprendre la photo'; msg.className = 'msg'; msg.textContent = (e.message || String(e)) + '. Saisissez l’index à la main, la photo sera jointe.'; }
   }
   async function sendIndex() {
     var L = S.last, hp = L.mode === 'hphc', msg = ge('e-msg'), btn = ge('e-go'), v = function(i) { var x = ge(i); return x && x.value !== '' ? Number(String(x.value).replace(',', '.').replace(/\s/g, '')) : null; };
@@ -1109,10 +1387,51 @@ function toast(t, m) {
     if (date < L.date) return (msg.textContent = 'La date doit être postérieure au dernier relevé (' + FD(L.date) + ').');
     if (hp ? (a < Number(L.hp) || c < Number(L.hc)) : a < Number(L.idx)) return (msg.textContent = 'Un index est inférieur au précédent : vérifiez les chiffres de votre compteur.');
     btn.disabled = true; btn.textContent = 'Envoi…';
-    var r = await SB.rpc('tenant_submit_index', {p_loc: S.loc.id, p_date: date, p_hp: hp ? a : null, p_hc: hp ? c : null, p_idx: hp ? null : a});
+    var path = null;
+    if (S.photo) { try { path = await upload(new File([S.photo], 'compteur.jpg', {type: 'image/jpeg'})); } catch (e) { path = null; } }
+    var r = await SB.rpc('tenant_submit_index', {p_loc: S.loc.id, p_date: date, p_hp: hp ? a : null, p_hc: hp ? c : null, p_idx: hp ? null : a, p_photo: path});
     if (r.error) { btn.disabled = false; btn.textContent = 'Envoyer mon index'; msg.textContent = friendly(r.error); return; }
+    S.photo = null;
     var q = await SB.from('releves_locataire').select('*').eq('locataire_id', S.loc.id); S.rl = q.data || [];
     toast('Index envoyé', 'Votre bailleur va le valider.'); render();
+  }
+  async function sendAssurance() {
+    var msg = ge('as-msg'), btn = ge('as-go'), f = ge('as-file').files[0], fin = ge('as-fin').value, ass = ge('as-ass').value.trim();
+    msg.className = 'msg'; msg.textContent = '';
+    if (!f) return (msg.textContent = 'Joignez votre attestation (PDF ou photo).');
+    if (!fin) return (msg.textContent = 'Indiquez la date de fin de validité inscrite sur l’attestation.');
+    if (fin < DOCS.today()) return (msg.textContent = 'Cette attestation est déjà expirée : joignez la nouvelle.');
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    try {
+      var path = await upload(f, function(t) { btn.textContent = t; });
+      var r = await SB.rpc('tenant_request', {p_loc: S.loc.id, p_type: 'assurance', p_titre: 'Attestation d’assurance habitation', p_message: '', p_data: {fin: fin, assureur: ass}, p_photo: path}); if (r.error) throw r.error;
+      await notifyOwner('Attestation d’assurance – ' + S.loc.prenom + ' ' + S.loc.nom, 'Nouvelle attestation d’assurance', mailRows([['Assureur', ass], ['Valable jusqu’au', FD(fin)]]));
+      await reloadDem(); toast('Attestation envoyée', 'Merci, votre bailleur est prévenu.'); render();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Envoyer l’attestation'; msg.textContent = friendly(e); }
+  }
+  async function sendIncident() {
+    var msg = ge('in-msg'), btn = ge('in-go'), cat = ge('in-cat').value, txt = ge('in-txt').value.trim(), urg = ge('in-urg').checked, f = ge('in-photo').files[0];
+    msg.className = 'msg'; msg.textContent = '';
+    if (txt.length < 5) return (msg.textContent = 'Décrivez le problème en quelques mots.');
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    try {
+      var path = f ? await upload(f) : null, titre = (urg ? 'URGENT · ' : '') + cat;
+      var r = await SB.rpc('tenant_request', {p_loc: S.loc.id, p_type: 'incident', p_titre: titre, p_message: txt, p_data: {categorie: cat, urgent: urg}, p_photo: path}); if (r.error) throw r.error;
+      await notifyOwner((urg ? 'URGENT – ' : '') + 'Problème signalé : ' + cat + ' – ' + (S.bien.nom || ''), 'Un problème a été signalé', mailRows([['Type', cat], ['Urgence', urg ? 'Oui' : 'Non'], ['Description', txt], ['Photo', path ? 'Jointe (visible dans BailSmart)' : '']]));
+      await reloadDem(); toast('Demande envoyée', 'Votre bailleur est prévenu par e-mail.'); render();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Envoyer à mon bailleur'; msg.textContent = friendly(e); }
+  }
+  async function sendPreavis() {
+    var msg = ge('pr-msg2'), btn = ge('pr-go'), dep = ge('pr-dep').value, edl = ge('pr-edl').value.trim(), adr = ge('pr-adr').value.trim(), m = ge('pr-msg').value.trim();
+    msg.className = 'msg'; msg.textContent = '';
+    if (!dep) return (msg.textContent = 'Indiquez la date de départ souhaitée.');
+    if (!ge('pr-ok').checked) return (msg.textContent = 'Cochez la case de confirmation.');
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    try {
+      var r = await SB.rpc('tenant_request', {p_loc: S.loc.id, p_type: 'preavis', p_titre: 'Préavis de départ', p_message: m, p_data: {depart: dep, edl: edl, adresse: adr}, p_photo: null}); if (r.error) throw r.error;
+      await notifyOwner('Préavis de départ – ' + S.loc.prenom + ' ' + S.loc.nom, 'Préavis de départ', mailRows([['Départ souhaité', FD(dep)], ['Disponibilités état des lieux', edl], ['Nouvelle adresse', adr], ['Message', m]]));
+      await reloadDem(); toast('Bailleur prévenu', 'Pensez à confirmer votre congé par courrier recommandé.'); render();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Prévenir mon bailleur'; msg.textContent = friendly(e); }
   }
 
   /* ---------- démarrage ---------- */
