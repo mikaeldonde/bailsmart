@@ -983,7 +983,7 @@ function toast(t, m) {
         if (!mail) return msg('Saisissez votre adresse e-mail.');
         if (!CODE) return msg('Lien d’invitation manquant : utilisez le bouton du mail reçu.');
         busy(true, 'Création…');
-        var s = await SB.auth.signUp({email: mail, password: pw}); if (s.error) throw s.error;
+        var s = await SB.auth.signUp({email: mail, password: pw, options: {emailRedirectTo: location.origin + location.pathname + '?code=' + encodeURIComponent(CODE) + '&email=' + encodeURIComponent(mail)}}); if (s.error) throw s.error;
         var user = s.data && s.data.user, sess = s.data && s.data.session;
         if (user && user.identities && !user.identities.length) { busy(false, label); return msg('Un compte existe déjà avec cette adresse : connectez-vous.'); }
         if (!sess) { var l = await SB.auth.signInWithPassword({email: mail, password: pw}); if (l.error) { busy(false, label); return msg('Compte créé. Confirmez votre adresse e-mail (message reçu), puis connectez-vous.'); } user = l.data.user; }
