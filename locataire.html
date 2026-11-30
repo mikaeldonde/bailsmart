@@ -276,7 +276,7 @@ var DOCS = (function() {
       var blob = await html2pdf().set({
         margin: [12, 10, 16, 10], filename: filename,
         image: {type: 'jpeg', quality: 0.9},
-        html2canvas: {scale: 1.5, useCORS: true, windowWidth: 718, backgroundColor: '#ffffff'},
+        html2canvas: {scale: 1.5, useCORS: true, windowWidth: 718, scrollX: 0, scrollY: 0, x: 0, y: 0, backgroundColor: '#ffffff'},
         jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait', compress: true},
         pagebreak: {mode: ['css', 'legacy'], before: '.pb', avoid: ['.nb', 'tr', 'p', 'h2', 'h3', '.sigbox', '.box']}
       }).from(host.querySelector('.pdfdoc')).toPdf().get('pdf').then(function(pdf) {
@@ -1398,6 +1398,7 @@ function toast(t, m) {
     var r = await SB.rpc('tenant_submit_index', {p_loc: S.loc.id, p_date: date, p_hp: hp ? a : null, p_hc: hp ? c : null, p_idx: hp ? null : a, p_photo: path});
     if (r.error) { btn.disabled = false; btn.textContent = 'Envoyer mon index'; msg.textContent = friendly(r.error); return; }
     S.photo = null;
+    await notifyOwner('Relevé de compteur – ' + S.loc.prenom + ' ' + S.loc.nom, 'Nouveau relevé de compteur', mailRows([['Date du relevé', FD(date)], [hp ? 'Heures pleines' : 'Index', N(a)], [hp ? 'Heures creuses' : '', hp ? N(c) : ''], ['Photo du compteur', path ? 'Jointe (visible dans BailSmart, page Électricité)' : 'Non']]) + '<p style="margin:12px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#6b645b">Pour le valider : page Électricité, bouton « Reprendre », puis enregistrez le relevé.</p>');
     var q = await SB.from('releves_locataire').select('*').eq('locataire_id', S.loc.id); S.rl = q.data || [];
     toast('Index envoyé', 'Votre bailleur va le valider.'); render();
   }

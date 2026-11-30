@@ -4092,7 +4092,7 @@ var DOCS = (function() {
       var blob = await html2pdf().set({
         margin: [12, 10, 16, 10], filename: filename,
         image: {type: 'jpeg', quality: 0.9},
-        html2canvas: {scale: 1.5, useCORS: true, windowWidth: 718, backgroundColor: '#ffffff'},
+        html2canvas: {scale: 1.5, useCORS: true, windowWidth: 718, scrollX: 0, scrollY: 0, x: 0, y: 0, backgroundColor: '#ffffff'},
         jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait', compress: true},
         pagebreak: {mode: ['css', 'legacy'], before: '.pb', avoid: ['.nb', 'tr', 'p', 'h2', 'h3', '.sigbox', '.box']}
       }).from(host.querySelector('.pdfdoc')).toPdf().get('pdf').then(function(pdf) {
