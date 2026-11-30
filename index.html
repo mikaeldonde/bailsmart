@@ -1260,7 +1260,8 @@ function showApp(user) {
   ge('user-email').textContent = user.email;
   ge('user-ava').textContent = name.charAt(0).toUpperCase();
   var hp = (location.hash || '').slice(1);
-  if (hp && /^[a-z]+$/.test(hp) && hp !== 'dashboard' && ge('p-' + hp)) goTo(hp); else loadDashboard();
+  var nav = function() { try { if (hp && /^[a-z]+$/.test(hp) && hp !== 'dashboard' && ge('p-' + hp)) goTo(hp); else loadDashboard(); } catch (e) { try { loadDashboard(); } catch (e2) {} } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(nav, 0); }); else setTimeout(nav, 0);
 }
 
 function showAuth() {
