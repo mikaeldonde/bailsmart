@@ -1459,18 +1459,18 @@ async function loadCharges() {
 var _pending = null;
 function askDelete(type, id, label) {
   _pending = {type:type, id:id};
-  ge('confirm-msg').textContent = 'Supprimer ' + label + ' ?';
+  ge('confirm-msg').textContent = 'Supprimer ' + label + (/[?]\s*$|conservés/.test(label) ? '' : ' ?') + (type === 'bien' ? ' Le locataire éventuel sera détaché du bien (il n\u2019est pas supprimé).' : '');
   ge('confirm-ok').onclick = doDelete;
   openMo('mo-confirm');
 }
 async function doDelete() {
   if (!_pending) return;
-  var tbl = {bien:'biens',loc:'locataires',paiement:'paiements',charge:'charges'}[_pending.type];
+  var tbl = {bien:'biens',loc:'locataires',paiement:'paiements',charge:'charges',immeuble:'immeubles'}[_pending.type];
   var r = await SB.from(tbl).delete().eq('id', _pending.id);
   closeMo('mo-confirm');
   if (r.error) { toast('Erreur', r.error.message); return; }
   toast('Supprime', ''); _pending = null;
-  if (tbl==='biens'){loadBiensV2();loadDashboard();}
+  if (tbl==='biens'||tbl==='immeubles'){loadBiensV2();loadDashboard();}
   else if(tbl==='locataires'){loadLocatairesV2();loadDashboard();}
   else if(tbl==='paiements') loadLoyers();
   else{loadCharges();loadDashboard();}
@@ -3586,7 +3586,7 @@ async function loadBiensV2() {
   await populateImmeubleSelects();
 
   var container = ge('biens-list'); container.innerHTML = '';
-  if (biens.length === 0) { container.appendChild(makeEmpty('&#127968;', 'Aucun bien', 'Cliquez sur + Ajouter')); return; }
+  if (biens.length === 0 && immeubles.length === 0) { container.appendChild(makeEmpty('&#127968;', 'Aucun bien', 'Cliquez sur + Ajouter')); return; }
 
   // Group biens by immeuble
   var biensWithImm = biens.filter(function(b){ return b.immeuble_id; });
@@ -3595,19 +3595,21 @@ async function loadBiensV2() {
   // Show immeubles groups
   immeubles.forEach(function(imm) {
     var immBiens = biensWithImm.filter(function(b){ return b.immeuble_id === imm.id; });
-    if (immBiens.length === 0) return;
 
     // Immeuble header
     var header = document.createElement('div');
     header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--s2);border-radius:10px;margin-bottom:8px;border:1px solid var(--bd)';
     var left = document.createElement('div');
     left.innerHTML = '<div style="font-family:Syne,sans-serif;font-weight:700;font-size:14px;color:var(--wh)">&#127963; ' + imm.nom + '</div>'
-      + '<div style="font-size:11px;color:var(--mu)">' + (imm.adresse||'') + ' &bull; ' + immBiens.length + ' bien(s)</div>';
+      + '<div style="font-size:11px;color:var(--mu)">' + [imm.adresse || '', immBiens.length ? immBiens.length + ' bien(s)' : 'aucun bien rattaché'].filter(Boolean).join(' &bull; ') + '</div>';
     var rightDiv = document.createElement('div'); rightDiv.style.cssText = 'display:flex;gap:6px';
     var repartBtn = document.createElement('button'); repartBtn.className = 'btn btng btnsm';
     repartBtn.textContent = 'Repartir charge';
     repartBtn.addEventListener('click', function() { openRepartModal(imm.id, imm.nom); });
-    rightDiv.appendChild(repartBtn);
+    if (immBiens.length) rightDiv.appendChild(repartBtn);
+    var immDel = document.createElement('button'); immDel.className = 'btndel btnsm'; immDel.textContent = 'Supprimer';
+    immDel.addEventListener('click', function() { askDelete('immeuble', imm.id, 'l\u2019immeuble « ' + imm.nom + ' »' + (immBiens.length ? ' ? Ses biens (' + immBiens.length + ') sont conservés, sans immeuble.' : '')); });
+    rightDiv.appendChild(immDel);
     header.appendChild(left); header.appendChild(rightDiv);
     container.appendChild(header);
 
@@ -3615,7 +3617,7 @@ async function loadBiensV2() {
     var group = document.createElement('div');
     group.style.cssText = 'margin-left:12px;margin-bottom:14px;border-left:2px solid var(--s3);padding-left:10px';
     immBiens.forEach(function(b) { group.appendChild(buildBienCard(b, locs, dpeData)); });
-    container.appendChild(group);
+    if (immBiens.length) container.appendChild(group); else header.style.marginBottom = '14px';
   });
 
   // Biens without immeuble
@@ -4744,7 +4746,7 @@ DOCS.EdlUI = (function() {
 /* ===== Documents importés (PDF / photos scannés) : stockage privé, visibles ou non par le locataire ===== */
 DOCS.Scan = (function() {
   var S = {}, E = DOCS.esc, BUCKET = 'docs-locataires';
-  var KINDS = {bail: 'Bail', edl_entree: 'État des lieux d\'entrée', edl_sortie: 'État des lieux de sortie', autre: 'Autre document'};
+  var KINDS = {bail: 'Bail', edl_entree: 'État des lieux d\'entrée', edl_sortie: 'État des lieux de sortie', inventaire: 'Inventaire du mobilier', autre: 'Autre document'};
   S.KINDS = KINDS;
   S.rows = function(list) {
     if (!list.length) return '';
@@ -4755,16 +4757,17 @@ DOCS.Scan = (function() {
     }).join('');
   };
   S.addButton = function(locId) {
-    return '<div class="dc-row"><div><div class="dc-l">Documents scannés</div><span class="dc-d" style="margin-left:0">Importez un bail ou un état des lieux déjà signé (PDF ou photos).</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-add" data-l="' + locId + '">+ Importer</button></div></div>';
+    return '<div class="dc-row"><div><div class="dc-l">Documents scannés</div><span class="dc-d" style="margin-left:0">Importez un bail, un état des lieux ou un inventaire déjà signé (PDF ou photos). Les fichiers sont compressés automatiquement.</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-add" data-l="' + locId + '">+ Importer</button></div></div>';
   };
-  function pdfFromImages(files) {
+  function pdfFromImages(files, onp) {
     return DOCS.loadPdfLib().then(async function() {
       var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:10px;height:10px;background:#fff'; host.textContent = ' '; document.body.appendChild(host);
       var pdf; try { pdf = await html2pdf().set({jsPDF: {unit: 'mm', format: 'a4', compress: true}}).from(host).toPdf().get('pdf'); } finally { document.body.removeChild(host); }
       if (!pdf) throw new Error('Outil PDF indisponible');
       var W = 210, H = 297;
       for (var i = 0; i < files.length; i++) {
-        var u = await DOCS.resizeImage(files[i], 1700, 0.7);
+        if (onp) onp('Préparation des photos… ' + (i + 1) + '/' + files.length);
+        var u = await DOCS.resizeImage(files[i], 1600, 0.62);
         var im = await new Promise(function(res, rej) { var m = new Image(); m.onload = function() { res(m); }; m.onerror = rej; m.src = u; });
         var k = Math.min((W - 10) / im.width, (H - 10) / im.height), w = im.width * k, h = im.height * k;
         if (i) pdf.addPage();
@@ -4774,6 +4777,34 @@ DOCS.Scan = (function() {
       return pdf.output('blob');
     });
   }
+  var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise(function(res, rej) { var sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js'; sc.onload = function() { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); }; sc.onerror = function() { rej(new Error('Outil de compression indisponible')); }; document.head.appendChild(sc); });
+  }
+  /* PDF scanné : chaque page est redessinée en ~150 dpi JPEG, on garde la version la plus légère */
+  async function compressPdf(file, onp) {
+    if (file.size < 700 * 1024) return file;
+    var lib = await loadPdfJs(); await DOCS.loadPdfLib();
+    var doc = await lib.getDocument({data: await file.arrayBuffer()}).promise, out = null;
+    var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:10px;height:10px;background:#fff'; host.textContent = ' '; document.body.appendChild(host);
+    try { out = await html2pdf().set({jsPDF: {unit: 'mm', format: 'a4', compress: true}}).from(host).toPdf().get('pdf'); } finally { document.body.removeChild(host); }
+    while (out.getNumberOfPages() > 1) out.deletePage(out.getNumberOfPages());
+    for (var p = 1; p <= doc.numPages; p++) {
+      if (onp) onp('Compression… page ' + p + '/' + doc.numPages);
+      var page = await doc.getPage(p), v0 = page.getViewport({scale: 1}), sc = Math.min(2.5, 1754 / Math.max(v0.width, v0.height));
+      var vp = page.getViewport({scale: sc}), cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+      await page.render({canvasContext: cx, viewport: vp}).promise;
+      var jpg = cv.toDataURL('image/jpeg', 0.62), wmm = v0.width * 25.4 / 72, hmm = v0.height * 25.4 / 72;
+      if (p > 1) out.addPage([wmm, hmm], wmm > hmm ? 'l' : 'p'); else { out.deletePage(1); out.addPage([wmm, hmm], wmm > hmm ? 'l' : 'p'); }
+      out.addImage(jpg, 'JPEG', 0, 0, wmm, hmm, undefined, 'FAST');
+      cv.width = cv.height = 0;
+    }
+    var blob = out.output('blob');
+    return blob.size < file.size * 0.9 ? blob : file;
+  }
+  S.compressPdf = compressPdf;
   S.openAdd = function(loc, done) {
     var ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;background:rgba(20,18,16,.55);z-index:9000;display:flex;align-items:flex-end;justify-content:center;overflow:auto';
@@ -4794,15 +4825,18 @@ DOCS.Scan = (function() {
       var btn = $('sc-ok'); btn.disabled = true; btn.textContent = 'Import…'; msg.textContent = '';
       try {
         var blob;
-        if (files.length === 1 && /pdf$/i.test(files[0].type || files[0].name)) blob = files[0];
+        var onp = function(t) { btn.textContent = t; }, orig = files.reduce(function(a, f) { return a + f.size; }, 0);
+        if (files.length === 1 && /pdf$/i.test(files[0].type || files[0].name)) { try { blob = await compressPdf(files[0], onp); } catch (ce) { blob = files[0]; } }
         else if (files.some(function(f) { return !/^image\//.test(f.type); })) throw new Error('Mélange de PDF et de photos : importez-les séparément.');
-        else blob = await pdfFromImages(files);
+        else blob = await pdfFromImages(files, onp);
+        btn.textContent = 'Envoi…';
         if (blob.size > 15 * 1048576) throw new Error('Fichier trop lourd (' + Math.round(blob.size / 1048576) + ' Mo, maximum 15 Mo).');
         var kind = $('sc-kind').value, path = CU.id + '/' + loc.id + '/' + DOCS.uid() + '.pdf';
         var up = await SB.storage.from(BUCKET).upload(path, blob, {contentType: 'application/pdf', upsert: false});
         if (up.error) throw new Error(/bucket/i.test(up.error.message || '') ? 'Le stockage privé n\'est pas encore activé (script SQL à exécuter).' : (up.error.message || 'Envoi impossible'));
         await DOCS.save({type: 'scan', bien_id: loc.bien_id, locataire_id: loc.id, statut: 'importe', data: {kind: kind, titre: KINDS[kind], date: $('sc-date').value, path: path, visible: $('sc-vis').checked, taille: blob.size}});
-        document.body.removeChild(ov); toast('Document importé', KINDS[kind]); if (done) done();
+        document.body.removeChild(ov); var sz = function(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo'; };
+        toast('Document importé', KINDS[kind] + ' · ' + sz(blob.size) + (blob.size < orig * 0.9 ? ' (au lieu de ' + sz(orig) + ')' : '')); if (done) done();
       } catch (e) { msg.textContent = e.message || String(e); btn.disabled = false; btn.textContent = 'Importer'; }
     };
   };
@@ -4847,9 +4881,9 @@ DOCS.Invite = (function() {
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 22px"><tr><td width="4" bgcolor="' + T + '" style="width:4px;background:' + T + '"></td><td bgcolor="#f6f1ea" style="background:#f6f1ea;padding:14px 18px">' +
       '<p style="margin:0 0 10px;' + F + 'font-weight:800;color:#8f3516;font-size:12px;letter-spacing:1px;text-transform:uppercase">À quoi ça sert ?</p>' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
-      use('📄', 'Vos documents', 'votre bail, votre état des lieux d’entrée (et de sortie le moment venu), à télécharger quand vous voulez.') +
+      use('📄', 'Vos documents', 'votre bail, votre état des lieux d’entrée (et de sortie le moment venu) et l’inventaire du mobilier, à télécharger quand vous voulez.') +
       use('🧾', 'Vos quittances de loyer', 'chaque mois payé, la quittance en PDF, sans avoir à la demander.') +
-      use('⚡', 'Votre électricité', 'vous saisissez l’index de votre compteur en 30 secondes, et retrouvez vos factures et votre consommation.') +
+      use('⚡', 'Votre électricité', 'vous saisissez l’index de votre compteur en 30 secondes et suivez votre consommation.') +
       use('🏠', 'Votre logement', 'loyer, charges et coordonnées de votre bailleur.', true) + '</table></td></tr></table>' +
       '<p style="margin:0 0 4px;' + F + 'font-weight:800;font-size:17px;color:#1c1a17">Comment vous connecter</p>' +
       '<table role="presentation" width="48" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr><td height="3" bgcolor="' + T + '" style="height:3px;line-height:3px;font-size:3px;background:' + T + '">&nbsp;</td></tr></table>' +
@@ -5435,7 +5469,7 @@ DOCS.Invite = (function() {
   function descr(d, loc) {
     var nm = loc ? E(loc.prenom + ' ' + loc.nom) : '', va = d.vacance && d.vacance.kwh != null ? ' · ' + N(d.vacance.kwh, 0) + ' kWh non refacturés depuis le ' + FD(d.vacance.from) + ' (à ma charge)' : '';
     if (d.kind === 'entree') return 'Relevé d\'entrée' + (nm ? ' · ' + nm : '') + va;
-    if (d.kind === 'cloture') return d.base ? 'Relevé de sortie' + (nm ? ' · ' + nm : '') + ' (point de départ)' : 'Facture de clôture · ' + nm + ' · ' + N(d.kwh, 0) + ' kWh';
+    if (d.kind === 'cloture') return d.base ? 'Relevé de sortie' + (nm ? ' · ' + nm : '') + ' (point de départ)' : 'Décompte de sortie · ' + nm + ' · ' + N(d.kwh, 0) + ' kWh';
     if (d.vacance === true) return 'Logement vacant · ' + N(d.kwh, 0) + ' kWh à ma charge';
     return d.base ? 'Relevé de départ' : (nm ? nm + ' · ' : '') + N(d.kwh, 0) + ' kWh';
   }
@@ -5463,8 +5497,8 @@ DOCS.Invite = (function() {
     var prev = X.rel.filter(function(r) { return r.bien_id === b.id && r.data.date < date && (!ex || r.id !== ex.id); }).sort(function(a, z) { return z.data.date.localeCompare(a.data.date); })[0] || null;
     var data = {immeuble_id: b.immeuble_id, date: date, mode: mode, hp: vals.hp, hc: vals.hc, idx: vals.idx, edl_id: ds.id, kind: sortie ? 'cloture' : 'entree'}, msg;
     if (sortie) {
-      if (!prev) { data.base = true; msg = 'Relevé de sortie enregistré comme point de départ (aucun relevé précédent : rien à facturer).'; }
-      else { var r = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (r.err) return {err: r.err}; data.calc = r; data.total = r.total; data.prev_date = prev.data.date; data.kwh = kwhOf(r); msg = 'Facture de clôture créée : ' + F(r.total) + '. Elle attend dans Électricité (bouton Envoyer) ou se déduit du dépôt de garantie.'; }
+      if (!prev) { data.base = true; msg = 'Relevé de sortie enregistré comme point de départ (aucun relevé précédent : rien à décompter).'; }
+      else { var r = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (r.err) return {err: r.err}; data.calc = r; data.total = r.total; data.prev_date = prev.data.date; data.kwh = kwhOf(r); msg = 'Décompte de sortie créé : ' + F(r.total) + '. Elle attend dans Électricité (bouton Envoyer) ou se déduit du dépôt de garantie.'; }
     } else {
       data.base = true; msg = 'Relevé d\'entrée enregistré : il sert de point de départ au nouveau locataire.';
       if (prev) { var rv = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (!rv.err) { data.vacance = {from: prev.data.date, to: date, kwh: kwhOf(rv)}; msg += ' ' + N(data.vacance.kwh, 0) + ' kWh depuis le ' + FD(prev.data.date) + ' restent à ta charge.'; } }
@@ -5495,13 +5529,13 @@ DOCS.Invite = (function() {
     var body = '<p style="' + P + '">Bonjour ' + E(loc.prenom) + ',</p><p style="' + P + '">Voici votre consommation d\'électricité pour <strong>' + E(b.nom) + '</strong>, du ' + FD(d.prev_date) + ' au ' + FD(d.date) + ' (' + d.calc.days + ' jours).</p>' +
       DOCS.mailTable(['Poste', 'Index', 'Détail', 'Montant TTC'], rows, ['Total à régler', F(d.total)]) +
       '<p style="' + P + '">Merci de régler ce montant par virement, séparément du loyer.</p><p style="margin:16px 0 0">Cordialement,<br><strong>' + E(bl.nom || '') + '</strong></p>';
-    return DOCS.mailHtml({title: d.kind === 'cloture' ? 'Facture de clôture – électricité' : 'Votre consommation d\'électricité', body: body, sender: bl.nom});
+    return DOCS.mailHtml({title: d.kind === 'cloture' ? 'Décompte de sortie – électricité' : 'Votre consommation d\'électricité', body: body, sender: bl.nom});
   }
   async function send(imm, c, rel, biens, locs) {
     var d = rel.data, b = biens.find(function(x) { return x.id === rel.bien_id; }), loc = allLocs(locs).find(function(l) { return l.id === rel.locataire_id; });
     if (!loc || !loc.email) throw new Error((loc ? loc.prenom + ' ' + loc.nom : 'Locataire') + ' : pas d\'adresse email.');
     var bl = DOCS.bailleur();
-    await DOCS.sendMail({to: loc.email, bcc: bl.email || CU.email, reply_to: bl.email || CU.email, subject: (d.kind === 'cloture' ? 'Facture de clôture – consommation électrique ' : 'Consommation électrique ') + b.nom + ' – relevé du ' + FD(d.date), html: emailHtml(imm, b, loc, d, rel, c)});
+    await DOCS.sendMail({to: loc.email, bcc: bl.email || CU.email, reply_to: bl.email || CU.email, subject: (d.kind === 'cloture' ? 'Décompte de sortie – consommation électrique ' : 'Consommation électrique ') + b.nom + ' – relevé du ' + FD(d.date), html: emailHtml(imm, b, loc, d, rel, c)});
     var u = await SB.from('dossiers').update({statut: 'envoye', data: Object.assign({}, d, {sent_at: new Date().toISOString()}), updated_at: new Date().toISOString()}).eq('id', rel.id);
     if (u.error) throw u.error; rel.statut = 'envoye'; rel.data.sent_at = new Date().toISOString();
   }
