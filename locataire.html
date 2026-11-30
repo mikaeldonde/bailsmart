@@ -901,7 +901,7 @@ DOCS.EdlUI = (function() {
 })();
 
 /* ===== Espace locataire BailSmart ===== */
-var SB = supabase.createClient('https://xixnesmwiumbdwmkefjf.supabase.co', 'sb_publishable_vPvjAzu8nYZXJnGPouGdIw_hJYlLE1f');
+var SB = supabase.createClient('https://xixnesmwiumbdwmkefjf.supabase.co', 'sb_publishable_vPvjAzu8nYZXJnGPouGdIw_hJYlLE1f', {auth: {storageKey: 'bs-locataire-auth'}});
 var CU = null;
 function ge(i) { return document.getElementById(i); }
 function toast(t, m) {

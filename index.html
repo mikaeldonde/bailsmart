@@ -2827,7 +2827,8 @@ async function envoyerQuittance() {
         action: 'send_email',
         to: loc.email,
         subject: 'Quittance de loyer - ' + mois,
-        html: html
+        html: DOCS.inlineLogo(html).html,
+        attachments: DOCS.inlineLogo(html).attachments
       })
     });
     var data = await r.json();
@@ -4129,11 +4130,18 @@ var DOCS = (function() {
     if (totalRow) { out += '<tr><td colspan="' + (n - 1) + '" bgcolor="#f6e3da" style="background:#f6e3da;padding:11px 10px;font-size:14px;font-weight:800;color:#8f3516">' + totalRow[0] + '</td><td align="right" bgcolor="#f6e3da" style="background:#f6e3da;padding:11px 10px;font-size:16px;font-weight:800;color:#8f3516;text-align:right;white-space:nowrap">' + totalRow[1] + '</td></tr>'; }
     return out + '</table>';
   };
+  D.LOGO_URL = 'https://mikaeldonde.github.io/bailsmart/logo-mail.png';
+  D.inlineLogo = function(html, att) { /* logo intégré au mail (cid) : s'affiche sans « télécharger les images » */
+    att = att || [];
+    if (html && html.indexOf(D.LOGO_URL) !== -1) { html = html.split(D.LOGO_URL).join('cid:bslogo'); att.push({path: D.LOGO_URL, filename: 'bailsmart.png', content_id: 'bslogo'}); }
+    return {html: html, attachments: att};
+  };
   D.sendMail = async function(opts) { /* opts: to, bcc, subject, html, attachments:[{filename, blob}] */
     var att = [];
     for (var i = 0; i < (opts.attachments || []).length; i++) att.push({filename: opts.attachments[i].filename, content: await D.blobToB64(opts.attachments[i].blob)});
+    var il = D.inlineLogo(opts.html, att);
     var r = await fetch('https://bailsmart.mikaeldonde.workers.dev', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({action: 'send_email', to: opts.to, bcc: opts.bcc || undefined, reply_to: opts.reply_to || undefined, subject: opts.subject, html: opts.html, attachments: att})});
+      body: JSON.stringify({action: 'send_email', to: opts.to, bcc: opts.bcc || undefined, reply_to: opts.reply_to || undefined, subject: opts.subject, html: il.html, attachments: il.attachments})});
     var j = await r.json();
     if (!j.id) throw new Error(j.message || j.error || 'Envoi refusé par le service email');
     return j;
@@ -4830,23 +4838,30 @@ DOCS.Invite = (function() {
   I.link = function(loc) { return I.pageUrl() + '?code=' + encodeURIComponent(loc.invite_code) + '&email=' + encodeURIComponent(loc.email || ''); };
   I.html = function(loc, bien, owner, url) {
     var T = '#c8502a', P = 'margin:0 0 12px', li = 'margin:0 0 8px', nom = owner && owner.nom ? owner.nom : '', adr = bien && bien.adresse ? bien.adresse : '';
-    var step = function(n, t, d) { return '<tr><td width="34" valign="top" style="padding:0 0 12px"><div style="width:26px;height:26px;border-radius:13px;background:' + T + ';color:#fff;font-weight:800;font-size:13px;text-align:center;line-height:26px">' + n + '</div></td><td valign="top" style="padding:2px 0 12px;font-size:14.5px;line-height:1.5"><strong>' + t + '</strong><br><span style="color:#6b645b">' + d + '</span></td></tr>'; };
+    var F = 'font-family:Helvetica,Arial,sans-serif;', TX = F + 'font-size:14.5px;line-height:1.6;color:#1c1a17;';
+    P = 'margin:0 0 12px;' + TX;
+    var step = function(n, t, d) { return '<tr><td width="44" valign="top" style="width:44px;padding:0 0 14px 0;' + F + 'font-size:26px;line-height:26px;font-weight:800;color:' + T + '">' + n + '</td><td valign="top" style="padding:0 0 14px 0;' + F + 'font-size:14.5px;line-height:1.5;color:#1c1a17"><strong style="' + F + 'color:#1c1a17">' + t + '</strong><br><span style="' + F + 'font-size:13.5px;color:#6b645b">' + d + '</span></td></tr>'; };
+    var use = function(ic, t, d, last) { return '<tr><td width="30" valign="top" style="width:30px;padding:0 0 ' + (last ? 0 : 10) + 'px 0;font-size:16px;line-height:22px">' + ic + '</td><td valign="top" style="padding:0 0 ' + (last ? 0 : 10) + 'px 0;' + F + 'font-size:14px;line-height:22px;color:#1c1a17"><strong style="' + F + '">' + t + '</strong> : <span style="' + F + 'color:#4a443d">' + d + '</span></td></tr>'; };
     var body = '<p style="' + P + '">Bonjour ' + E(loc.prenom || '') + ',</p>' +
       '<p style="' + P + '">Pour simplifier nos échanges, ' + (nom ? E(nom) + ' met' : 'je mets') + ' à votre disposition <strong>votre espace locataire BailSmart</strong>' + (adr ? ' pour votre logement situé ' + E(adr) : '') + '. C’est un espace personnel et privé, accessible depuis votre téléphone ou votre ordinateur, sans rien à installer.</p>' +
-      '<div style="background:#f6f1ea;border-left:4px solid ' + T + ';border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0"><div style="font-weight:800;color:#8f3516;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">À quoi ça sert ?</div>' +
-      '<div style="' + li + '">📄 <strong>Vos documents</strong> : votre bail, votre état des lieux d’entrée (et de sortie le moment venu), à télécharger quand vous voulez.</div>' +
-      '<div style="' + li + '">🧾 <strong>Vos quittances de loyer</strong> : chaque mois payé, la quittance en PDF, sans avoir à la demander.</div>' +
-      '<div style="' + li + '">⚡ <strong>Votre électricité</strong> : vous saisissez l’index de votre compteur en 30 secondes, et vous retrouvez vos factures et l’historique de votre consommation.</div>' +
-      '<div style="margin:0">🏠 <strong>Votre logement</strong> : loyer, charges, et les coordonnées de votre bailleur.</div></div>' +
-      '<div style="font-weight:800;font-size:16px;margin:20px 0 10px">Comment vous connecter</div>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 22px"><tr><td width="4" bgcolor="' + T + '" style="width:4px;background:' + T + '"></td><td bgcolor="#f6f1ea" style="background:#f6f1ea;padding:14px 18px">' +
+      '<p style="margin:0 0 10px;' + F + 'font-weight:800;color:#8f3516;font-size:12px;letter-spacing:1px;text-transform:uppercase">À quoi ça sert ?</p>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' +
+      use('📄', 'Vos documents', 'votre bail, votre état des lieux d’entrée (et de sortie le moment venu), à télécharger quand vous voulez.') +
+      use('🧾', 'Vos quittances de loyer', 'chaque mois payé, la quittance en PDF, sans avoir à la demander.') +
+      use('⚡', 'Votre électricité', 'vous saisissez l’index de votre compteur en 30 secondes, et retrouvez vos factures et votre consommation.') +
+      use('🏠', 'Votre logement', 'loyer, charges et coordonnées de votre bailleur.', true) + '</table></td></tr></table>' +
+      '<p style="margin:0 0 4px;' + F + 'font-weight:800;font-size:17px;color:#1c1a17">Comment vous connecter</p>' +
+      '<table role="presentation" width="48" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr><td height="3" bgcolor="' + T + '" style="height:3px;line-height:3px;font-size:3px;background:' + T + '">&nbsp;</td></tr></table>' +
       '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">' +
-      step(1, 'Cliquez sur le bouton ci-dessous', 'Il vous ouvre la page de création de votre espace. Ce lien est personnel : ne le transférez pas.') +
+      step(1, 'Cliquez sur le bouton ci-dessous', 'Il ouvre la page de création de votre espace. Ce lien est personnel : ne le transférez pas.') +
       step(2, 'Choisissez votre mot de passe', 'Au moins 8 caractères. Votre adresse e-mail (' + E(loc.email || '') + ') est déjà renseignée : c’est votre identifiant.') +
-      step(3, 'Ensuite, connectez-vous à tout moment', 'Avec votre adresse e-mail et votre mot de passe, depuis la même page. Astuce : ajoutez la page à l’écran d’accueil de votre téléphone.') + '</table>' +
-      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 18px"><tr><td bgcolor="' + T + '" style="background:' + T + ';border-radius:10px"><a href="' + E(url) + '" style="display:inline-block;padding:14px 28px;font-weight:800;font-size:15.5px;color:#ffffff;text-decoration:none">Créer mon espace locataire</a></td></tr></table>' +
-      '<p style="margin:0 0 12px;font-size:12.5px;color:#6b645b">Le bouton ne fonctionne pas ? Copiez cette adresse dans votre navigateur :<br><span style="word-break:break-all;color:#8f3516">' + E(url) + '</span></p>' +
-      '<p style="margin:0 0 12px;font-size:13px;color:#6b645b"><strong>Mot de passe oublié ?</strong> Sur la page de connexion, touchez « Mot de passe oublié » : vous recevrez un lien pour en choisir un nouveau. Vos données sont protégées : vous ne voyez que vos propres documents.</p>' +
-      '<p style="margin:16px 0 0">Pour toute question, répondez simplement à ce message.<br><br>Cordialement,<br><strong>' + E(nom) + '</strong></p>';
+      step(3, 'Connectez-vous ensuite à tout moment', 'Avec votre e-mail et votre mot de passe, depuis la même page. Astuce : ajoutez-la à l’écran d’accueil de votre téléphone.') + '</table>' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:8px auto 20px"><tr><td align="center" bgcolor="' + T + '" style="background:' + T + ';border-radius:10px;padding:0">' +
+      '<a href="' + E(url) + '" target="_blank" style="display:inline-block;background:' + T + ';border:16px solid ' + T + ';border-left-width:32px;border-right-width:32px;border-radius:10px;' + F + 'font-weight:800;font-size:16px;line-height:18px;color:#ffffff;text-decoration:none">Créer mon espace locataire</a></td></tr></table>' +
+      '<p style="margin:0 0 16px;' + F + 'font-size:12px;line-height:1.5;color:#8a8176;text-align:center">Le bouton ne fonctionne pas ? Copiez cette adresse dans votre navigateur :<br><a href="' + E(url) + '" style="' + F + 'color:#8f3516;word-break:break-all;text-decoration:underline">' + E(url) + '</a></p>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr><td style="border-top:1px solid #e4ddd2;padding:14px 0 0;' + F + 'font-size:13px;line-height:1.55;color:#6b645b"><strong style="' + F + 'color:#1c1a17">Mot de passe oublié ?</strong> Sur la page de connexion, touchez « Mot de passe oublié » : vous recevrez un lien pour en choisir un nouveau. Vos données sont protégées : vous ne voyez que vos propres documents.</td></tr></table>' +
+      '<p style="margin:0;' + TX + '">Pour toute question, répondez simplement à ce message.<br><br>Cordialement,<br><strong>' + E(nom) + '</strong></p>';
     return DOCS.mailHtml({title: 'Votre espace locataire', body: body, sender: nom});
   };
   I.row = function(loc) {
