@@ -931,18 +931,23 @@ DOCS.EdlUI = (function() {
 /* ===== Documents importés (PDF / photos scannés) : stockage privé, visibles ou non par le locataire ===== */
 DOCS.Scan = (function() {
   var S = {}, E = DOCS.esc, BUCKET = 'docs-locataires';
-  var KINDS = {bail: 'Bail', edl_entree: 'État des lieux d\'entrée', edl_sortie: 'État des lieux de sortie', inventaire: 'Inventaire du mobilier', caution: 'Acte de cautionnement', diagnostics: 'Diagnostics du logement (DPE…)', reglement: 'Règlement de l\'immeuble', autre: 'Autre document'};
-  S.KINDS = KINDS;
+  var KINDS = {bail: 'Bail', edl_entree: 'État des lieux d\'entrée', edl_sortie: 'État des lieux de sortie', inventaire: 'Inventaire du mobilier', caution: 'Acte de cautionnement', autre: 'Autre document'};
+  var KINDS_B = {diagnostics: 'Diagnostics du logement (DPE…)', reglement: 'Règlement de l\'immeuble', autre_b: 'Autre document du logement'};
+  S.KINDS = KINDS; S.KINDS_B = KINDS_B;
+  function label(k) { return KINDS[k] || KINDS_B[k] || 'Document'; }
   S.rows = function(list) {
     if (!list.length) return '';
     return list.map(function(d) {
       var x = d.data || {}, vis = x.visible === true || x.visible === 'true';
-      return '<div class="dc-row"><div><div class="dc-l">' + E(x.titre || KINDS[x.kind] || 'Document') + '</div><span class="pill nt">Importé</span> <span class="dc-d">' + (x.date ? DOCS.fmtDate(x.date) : '') + '</span> <span class="pill ' + (vis ? 'ok' : 'wn') + '" style="margin-left:4px">' + (vis ? 'Visible par le locataire' : 'Masqué') + '</span></div>' +
+      return '<div class="dc-row"><div><div class="dc-l">' + E(x.titre || label(x.kind)) + '</div><span class="pill nt">Importé</span> <span class="dc-d">' + (x.date ? DOCS.fmtDate(x.date) : '') + '</span> <span class="pill ' + (vis ? 'ok' : 'wn') + '" style="margin-left:4px">' + (vis ? 'Visible par le locataire' : 'Masqué') + '</span></div>' +
         '<div class="dc-a"><button class="btn btnp btnsm" data-d="scan-open" data-id="' + d.id + '">Ouvrir</button><button class="btn btng btnsm" data-d="scan-vis" data-id="' + d.id + '" aria-label="Visibilité">' + (vis ? '🙈' : '👁') + '</button><button class="btn btng btnsm" data-d="scan-del" data-id="' + d.id + '" aria-label="Supprimer">🗑</button></div></div>';
     }).join('');
   };
   S.addButton = function(locId) {
-    return '<div class="dc-row"><div><div class="dc-l">Documents scannés</div><span class="dc-d" style="margin-left:0">Bail, état des lieux, inventaire, cautionnement, diagnostics, règlement… (PDF ou photos). Les fichiers sont compressés automatiquement.</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-add" data-l="' + locId + '">+ Importer</button></div></div>';
+    return '<div class="dc-row"><div><div class="dc-l">Documents scannés</div><span class="dc-d" style="margin-left:0">Bail, état des lieux, inventaire, cautionnement… (PDF ou photos). Les fichiers sont compressés automatiquement.</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-add" data-l="' + locId + '">+ Importer</button></div></div>';
+  };
+  S.addButtonBien = function(bienId, bienNom) {
+    return '<div class="dc-row"><div><div class="dc-l">Documents du logement' + (bienNom ? ' · ' + E(bienNom) : '') + '</div><span class="dc-d" style="margin-left:0">DPE et diagnostics, règlement de l’immeuble… Rattachés au logement : visibles par chaque locataire qui l’occupe.</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-addb" data-b="' + bienId + '">+ Importer</button></div></div>';
   };
   function pdfFromImages(files, onp) {
     return DOCS.loadPdfLib().then(async function() {
@@ -990,13 +995,14 @@ DOCS.Scan = (function() {
     return blob.size < file.size * 0.9 ? blob : file;
   }
   S.compressPdf = compressPdf;
-  S.openAdd = function(loc, done) {
+  S.openAdd = function(loc, done, bien) {
+    var KS = bien ? KINDS_B : KINDS;
     var ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;background:rgba(20,18,16,.55);z-index:9000;display:flex;align-items:flex-end;justify-content:center;overflow:auto';
-    var opts = Object.keys(KINDS).map(function(k) { return '<option value="' + k + '">' + KINDS[k] + '</option>'; }).join('');
-    ov.innerHTML = '<div style="background:var(--bg,#fff);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px 26px"><div style="font-weight:800;font-size:18px;margin-bottom:4px">Importer un document</div><div style="font-size:13px;color:var(--mu);margin-bottom:14px">' + E((loc.prenom || '') + ' ' + (loc.nom || '')) + '</div>' +
+    var opts = Object.keys(KS).map(function(k) { return '<option value="' + k + '">' + KS[k] + '</option>'; }).join('');
+    ov.innerHTML = '<div style="background:var(--bg,#fff);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px 26px"><div style="font-weight:800;font-size:18px;margin-bottom:4px">Importer un document</div><div style="font-size:13px;color:var(--mu);margin-bottom:14px">' + (bien ? 'Logement · ' + E(bien.nom || '') : E((loc.prenom || '') + ' ' + (loc.nom || ''))) + '</div>' +
       '<div class="fg"><label class="fl">Type</label><select class="fi" id="sc-kind">' + opts + '</select></div>' +
-      '<div class="fg"><label class="fl">Date du document</label><input class="fi" type="date" id="sc-date" value="' + (loc.date_entree || DOCS.today()) + '"></div>' +
+      '<div class="fg"><label class="fl">Date du document</label><input class="fi" type="date" id="sc-date" value="' + ((loc && loc.date_entree) || DOCS.today()) + '"></div>' +
       '<div class="fg"><label class="fl">Fichier : un PDF, ou une ou plusieurs photos</label><input class="fi" type="file" id="sc-file" accept="application/pdf,image/*" multiple></div>' +
       '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:6px 0 14px"><input type="checkbox" id="sc-vis" checked> Visible par le locataire dans son espace</label>' +
       '<div id="sc-msg" style="font-size:13px;color:var(--dng,#b42318);min-height:18px;margin-bottom:6px"></div>' +
@@ -1016,12 +1022,12 @@ DOCS.Scan = (function() {
         else blob = await pdfFromImages(files, onp);
         btn.textContent = 'Envoi…';
         if (blob.size > 15 * 1048576) throw new Error('Fichier trop lourd (' + Math.round(blob.size / 1048576) + ' Mo, maximum 15 Mo).');
-        var kind = $('sc-kind').value, path = CU.id + '/' + loc.id + '/' + DOCS.uid() + '.pdf';
+        var kind = $('sc-kind').value, path = CU.id + '/' + (bien ? 'b-' + bien.id : loc.id) + '/' + DOCS.uid() + '.pdf';
         var up = await SB.storage.from(BUCKET).upload(path, blob, {contentType: 'application/pdf', upsert: false});
         if (up.error) throw new Error(/bucket/i.test(up.error.message || '') ? 'Le stockage privé n\'est pas encore activé (script SQL à exécuter).' : (up.error.message || 'Envoi impossible'));
-        await DOCS.save({type: 'scan', bien_id: loc.bien_id, locataire_id: loc.id, statut: 'importe', data: {kind: kind, titre: KINDS[kind], date: $('sc-date').value, path: path, visible: $('sc-vis').checked, taille: blob.size}});
+        await DOCS.save({type: 'scan', bien_id: bien ? bien.id : loc.bien_id, locataire_id: bien ? null : loc.id, statut: 'importe', data: {kind: kind, titre: label(kind), date: $('sc-date').value, path: path, visible: $('sc-vis').checked, taille: blob.size}});
         document.body.removeChild(ov); var sz = function(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo'; };
-        toast('Document importé', KINDS[kind] + ' · ' + sz(blob.size) + (blob.size < orig * 0.9 ? ' (au lieu de ' + sz(orig) + ')' : '')); if (done) done();
+        toast('Document importé', label(kind) + ' · ' + sz(blob.size) + (blob.size < orig * 0.9 ? ' (au lieu de ' + sz(orig) + ')' : '')); if (done) done();
       } catch (e) { msg.textContent = e.message || String(e); btn.disabled = false; btn.textContent = 'Importer'; }
     };
   };
@@ -1150,6 +1156,7 @@ function toast(t, m) {
       if (!list.length) { root.innerHTML = top(true) + '<div class="wrap"><div class="card"><div class="cb"><div class="ct" style="padding-top:12px">Compte non rattaché</div><p style="margin-top:8px;color:var(--mu)">Ce compte n’est relié à aucun logement. Utilisez le bouton du mail d’invitation reçu de votre bailleur, avec l’adresse e-mail à laquelle il a été envoyé. En cas de difficulté, contactez-le.</p></div></div></div>'; bindOut(); return; }
       var o = list[0]; S.ov = list; S.loc = o.loc; S.bien = o.bien || {}; S.owner = o.owner || {}; S.last = o.last; S.dpe = o.dpe || null; S.infos = o.infos || {}; S.immeuble = o.immeuble || '';
       var d = await SB.from('dossiers').select('*').eq('locataire_id', S.loc.id); S.ds = (d.data || []);
+      if (S.bien && S.bien.id) { try { var db = await SB.from('dossiers').select('*').eq('bien_id', S.bien.id).is('locataire_id', null); S.ds = S.ds.concat((db.data || []).filter(function(x) { return x.type === 'scan'; })); } catch (e) {} }
       var p = await SB.from('paiements').select('*').eq('locataire_id', S.loc.id); S.pay = (p.data || []);
       var q = await SB.from('releves_locataire').select('*').eq('locataire_id', S.loc.id); S.rl = (q.data || []);
       await reloadDem();
@@ -1224,7 +1231,7 @@ function toast(t, m) {
 
   /* ---------- vues ---------- */
   var KIND = {bail: 'Mon bail', edl_entree: 'État des lieux d’entrée', edl_sortie: 'État des lieux de sortie'};
-  var SEC = {bail: 'c', edl_entree: 'c', edl_sortie: 'c', inventaire: 'c', caution: 'c', diagnostics: 'g', reglement: 'g', autre: 'a'};
+  var SEC = {bail: 'c', edl_entree: 'c', edl_sortie: 'c', inventaire: 'c', caution: 'c', diagnostics: 'g', reglement: 'g', autre_b: 'g', autre: 'a'};
   function docsView() {
     var groups = {c: '', q: '', g: '', a: ''};
     var list = S.ds.filter(function(d) { return d.type === 'bail' || d.type === 'edl_entree' || d.type === 'edl_sortie' || d.type === 'scan'; });
@@ -1249,7 +1256,7 @@ function toast(t, m) {
   }
   function loyerView() {
     var l = S.loc, b = S.bien, o = S.owner || {}, loyer = Number(l.loyer) || Number(b.loyer) || 0, ch = l.charges != null && l.charges !== '' ? Number(l.charges) || 0 : Number(b.charges) || 0;
-    var total = loyer + ch, jour = Math.min(28, Math.max(1, parseInt(l.jour_echeance, 10) || 1)), now = DOCS.today(), mois = now.slice(0, 7);
+    var total = loyer + ch, jour = Math.min(28, Math.max(1, parseInt(l.jour_echeance, 10) || 5)), now = DOCS.today(), mois = now.slice(0, 7);
     var paid = S.pay.find(function(p) { return p.mois === mois && p.statut === 'ok'; }), due = mois + '-' + ('0' + jour).slice(-2);
     var st = paid ? chip('Payé', 'ok') + ' <span class="d">encaissé, merci</span>' : now > due ? chip('En attente', 'wn') + ' <span class="d">échéance passée le ' + FD(due) + '</span>' : chip('À régler', '') + ' <span class="d">avant le ' + FD(due) + '</span>';
     var h = '<div class="card"><div class="ch"><div class="ct">Mon loyer</div></div><div class="cb">' +

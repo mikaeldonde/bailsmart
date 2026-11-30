@@ -4747,18 +4747,23 @@ DOCS.EdlUI = (function() {
 /* ===== Documents importés (PDF / photos scannés) : stockage privé, visibles ou non par le locataire ===== */
 DOCS.Scan = (function() {
   var S = {}, E = DOCS.esc, BUCKET = 'docs-locataires';
-  var KINDS = {bail: 'Bail', edl_entree: 'État des lieux d\'entrée', edl_sortie: 'État des lieux de sortie', inventaire: 'Inventaire du mobilier', caution: 'Acte de cautionnement', diagnostics: 'Diagnostics du logement (DPE…)', reglement: 'Règlement de l\'immeuble', autre: 'Autre document'};
-  S.KINDS = KINDS;
+  var KINDS = {bail: 'Bail', edl_entree: 'État des lieux d\'entrée', edl_sortie: 'État des lieux de sortie', inventaire: 'Inventaire du mobilier', caution: 'Acte de cautionnement', autre: 'Autre document'};
+  var KINDS_B = {diagnostics: 'Diagnostics du logement (DPE…)', reglement: 'Règlement de l\'immeuble', autre_b: 'Autre document du logement'};
+  S.KINDS = KINDS; S.KINDS_B = KINDS_B;
+  function label(k) { return KINDS[k] || KINDS_B[k] || 'Document'; }
   S.rows = function(list) {
     if (!list.length) return '';
     return list.map(function(d) {
       var x = d.data || {}, vis = x.visible === true || x.visible === 'true';
-      return '<div class="dc-row"><div><div class="dc-l">' + E(x.titre || KINDS[x.kind] || 'Document') + '</div><span class="pill nt">Importé</span> <span class="dc-d">' + (x.date ? DOCS.fmtDate(x.date) : '') + '</span> <span class="pill ' + (vis ? 'ok' : 'wn') + '" style="margin-left:4px">' + (vis ? 'Visible par le locataire' : 'Masqué') + '</span></div>' +
+      return '<div class="dc-row"><div><div class="dc-l">' + E(x.titre || label(x.kind)) + '</div><span class="pill nt">Importé</span> <span class="dc-d">' + (x.date ? DOCS.fmtDate(x.date) : '') + '</span> <span class="pill ' + (vis ? 'ok' : 'wn') + '" style="margin-left:4px">' + (vis ? 'Visible par le locataire' : 'Masqué') + '</span></div>' +
         '<div class="dc-a"><button class="btn btnp btnsm" data-d="scan-open" data-id="' + d.id + '">Ouvrir</button><button class="btn btng btnsm" data-d="scan-vis" data-id="' + d.id + '" aria-label="Visibilité">' + (vis ? '🙈' : '👁') + '</button><button class="btn btng btnsm" data-d="scan-del" data-id="' + d.id + '" aria-label="Supprimer">🗑</button></div></div>';
     }).join('');
   };
   S.addButton = function(locId) {
-    return '<div class="dc-row"><div><div class="dc-l">Documents scannés</div><span class="dc-d" style="margin-left:0">Bail, état des lieux, inventaire, cautionnement, diagnostics, règlement… (PDF ou photos). Les fichiers sont compressés automatiquement.</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-add" data-l="' + locId + '">+ Importer</button></div></div>';
+    return '<div class="dc-row"><div><div class="dc-l">Documents scannés</div><span class="dc-d" style="margin-left:0">Bail, état des lieux, inventaire, cautionnement… (PDF ou photos). Les fichiers sont compressés automatiquement.</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-add" data-l="' + locId + '">+ Importer</button></div></div>';
+  };
+  S.addButtonBien = function(bienId, bienNom) {
+    return '<div class="dc-row"><div><div class="dc-l">Documents du logement' + (bienNom ? ' · ' + E(bienNom) : '') + '</div><span class="dc-d" style="margin-left:0">DPE et diagnostics, règlement de l’immeuble… Rattachés au logement : visibles par chaque locataire qui l’occupe.</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="scan-addb" data-b="' + bienId + '">+ Importer</button></div></div>';
   };
   function pdfFromImages(files, onp) {
     return DOCS.loadPdfLib().then(async function() {
@@ -4806,13 +4811,14 @@ DOCS.Scan = (function() {
     return blob.size < file.size * 0.9 ? blob : file;
   }
   S.compressPdf = compressPdf;
-  S.openAdd = function(loc, done) {
+  S.openAdd = function(loc, done, bien) {
+    var KS = bien ? KINDS_B : KINDS;
     var ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;background:rgba(20,18,16,.55);z-index:9000;display:flex;align-items:flex-end;justify-content:center;overflow:auto';
-    var opts = Object.keys(KINDS).map(function(k) { return '<option value="' + k + '">' + KINDS[k] + '</option>'; }).join('');
-    ov.innerHTML = '<div style="background:var(--bg,#fff);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px 26px"><div style="font-weight:800;font-size:18px;margin-bottom:4px">Importer un document</div><div style="font-size:13px;color:var(--mu);margin-bottom:14px">' + E((loc.prenom || '') + ' ' + (loc.nom || '')) + '</div>' +
+    var opts = Object.keys(KS).map(function(k) { return '<option value="' + k + '">' + KS[k] + '</option>'; }).join('');
+    ov.innerHTML = '<div style="background:var(--bg,#fff);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px 26px"><div style="font-weight:800;font-size:18px;margin-bottom:4px">Importer un document</div><div style="font-size:13px;color:var(--mu);margin-bottom:14px">' + (bien ? 'Logement · ' + E(bien.nom || '') : E((loc.prenom || '') + ' ' + (loc.nom || ''))) + '</div>' +
       '<div class="fg"><label class="fl">Type</label><select class="fi" id="sc-kind">' + opts + '</select></div>' +
-      '<div class="fg"><label class="fl">Date du document</label><input class="fi" type="date" id="sc-date" value="' + (loc.date_entree || DOCS.today()) + '"></div>' +
+      '<div class="fg"><label class="fl">Date du document</label><input class="fi" type="date" id="sc-date" value="' + ((loc && loc.date_entree) || DOCS.today()) + '"></div>' +
       '<div class="fg"><label class="fl">Fichier : un PDF, ou une ou plusieurs photos</label><input class="fi" type="file" id="sc-file" accept="application/pdf,image/*" multiple></div>' +
       '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:6px 0 14px"><input type="checkbox" id="sc-vis" checked> Visible par le locataire dans son espace</label>' +
       '<div id="sc-msg" style="font-size:13px;color:var(--dng,#b42318);min-height:18px;margin-bottom:6px"></div>' +
@@ -4832,12 +4838,12 @@ DOCS.Scan = (function() {
         else blob = await pdfFromImages(files, onp);
         btn.textContent = 'Envoi…';
         if (blob.size > 15 * 1048576) throw new Error('Fichier trop lourd (' + Math.round(blob.size / 1048576) + ' Mo, maximum 15 Mo).');
-        var kind = $('sc-kind').value, path = CU.id + '/' + loc.id + '/' + DOCS.uid() + '.pdf';
+        var kind = $('sc-kind').value, path = CU.id + '/' + (bien ? 'b-' + bien.id : loc.id) + '/' + DOCS.uid() + '.pdf';
         var up = await SB.storage.from(BUCKET).upload(path, blob, {contentType: 'application/pdf', upsert: false});
         if (up.error) throw new Error(/bucket/i.test(up.error.message || '') ? 'Le stockage privé n\'est pas encore activé (script SQL à exécuter).' : (up.error.message || 'Envoi impossible'));
-        await DOCS.save({type: 'scan', bien_id: loc.bien_id, locataire_id: loc.id, statut: 'importe', data: {kind: kind, titre: KINDS[kind], date: $('sc-date').value, path: path, visible: $('sc-vis').checked, taille: blob.size}});
+        await DOCS.save({type: 'scan', bien_id: bien ? bien.id : loc.bien_id, locataire_id: bien ? null : loc.id, statut: 'importe', data: {kind: kind, titre: label(kind), date: $('sc-date').value, path: path, visible: $('sc-vis').checked, taille: blob.size}});
         document.body.removeChild(ov); var sz = function(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' Ko' : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo'; };
-        toast('Document importé', KINDS[kind] + ' · ' + sz(blob.size) + (blob.size < orig * 0.9 ? ' (au lieu de ' + sz(orig) + ')' : '')); if (done) done();
+        toast('Document importé', label(kind) + ' · ' + sz(blob.size) + (blob.size < orig * 0.9 ? ' (au lieu de ' + sz(orig) + ')' : '')); if (done) done();
       } catch (e) { msg.textContent = e.message || String(e); btn.disabled = false; btn.textContent = 'Importer'; }
     };
   };
@@ -4987,7 +4993,7 @@ window.ESPACE = (function() {
     var ap = s.st === 'none' ? pill(loc.auth_user_id ? 'Non déposée' : 'Non déposée (espace non activé)', 'wn') : s.st === 'expired' ? pill('Expirée le ' + FD(s.fin), 'dng') : s.st === 'soon' ? pill('Expire le ' + FD(s.fin), 'wn') : pill(s.fin ? 'Valable jusqu’au ' + FD(s.fin) : 'Déposée', 'ok');
     h += '<div class="dc-row"><div><div class="dc-l">Assurance habitation</div>' + ap + '</div><div class="dc-a">' + (s.a && s.a.photo_path ? '<button class="btn btng btnsm" data-d="es-file" data-p="' + E(s.a.photo_path) + '">Ouvrir</button>' : '') + '</div></div>';
     var dg = Number(loc.depot_garantie) || 0, dst = loc.depot_statut || (dg ? 'verse' : '');
-    h += '<div class="dc-row"><div><div class="dc-l">Loyer et dépôt de garantie</div><span class="dc-d" style="margin-left:0">Échéance le ' + (parseInt(loc.jour_echeance, 10) || 1) + ' du mois · dépôt ' + (dg ? F(dg) : 'non renseigné') + (dst ? ' · ' + E(DEPOT[dst] || '') + (dst === 'partiel' ? ' (' + F(loc.depot_restitue) + ')' : '') : '') + '</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="es-loyer" data-l="' + loc.id + '">Modifier</button></div></div>';
+    h += '<div class="dc-row"><div><div class="dc-l">Loyer et dépôt de garantie</div><span class="dc-d" style="margin-left:0">Échéance le ' + (parseInt(loc.jour_echeance, 10) || 5) + ' du mois · dépôt ' + (dg ? F(dg) : 'non renseigné') + (dst ? ' · ' + E(DEPOT[dst] || '') + (dst === 'partiel' ? ' (' + F(loc.depot_restitue) + ')' : '') : '') + '</span></div><div class="dc-a"><button class="btn btng btnsm" data-d="es-loyer" data-l="' + loc.id + '">Modifier</button></div></div>';
     if (bien) {
       var inf = ds.find(function(x) { return x.type === 'infos' && x.bien_id === bien.id; });
       h += '<div class="dc-row"><div><div class="dc-l">Infos pratiques du logement</div><span class="dc-d" style="margin-left:0">' + (inf ? 'Consignes, compteurs et numéros utiles renseignés' : 'Consignes (poubelles, chaudière…), compteurs, numéros utiles') + '</span></div><div class="dc-a"><button class="btn ' + (inf ? 'btng' : 'btnp') + ' btnsm" data-d="es-infos" data-b="' + bien.id + '">' + (inf ? 'Modifier' : '+ Renseigner') + '</button></div></div>';
@@ -5011,14 +5017,14 @@ window.ESPACE = (function() {
   X.editLoyer = function(loc, done) {
     var o = Object.keys(DEPOT).map(function(k) { return '<option value="' + k + '"' + ((loc.depot_statut || 'verse') === k ? ' selected' : '') + '>' + DEPOT[k] + '</option>'; }).join('');
     sheet('Loyer et dépôt de garantie · ' + E(loc.prenom + ' ' + loc.nom),
-      fg('Loyer payable le … de chaque mois', '<input class="fi" id="es-j" type="number" min="1" max="28" value="' + (parseInt(loc.jour_echeance, 10) || 1) + '">') +
+      fg('Loyer payable le … de chaque mois', '<input class="fi" id="es-j" type="number" min="1" max="28" value="' + (parseInt(loc.jour_echeance, 10) || 5) + '">') +
       fg('Montant du dépôt de garantie (€)', '<input class="fi" id="es-dg" inputmode="decimal" value="' + (loc.depot_garantie != null ? loc.depot_garantie : '') + '">') +
       fg('Situation du dépôt', '<select class="fi" id="es-ds">' + o + '</select>') +
       '<div class="two" style="display:flex;gap:10px"><div style="flex:1">' + fg('Montant restitué (€)', '<input class="fi" id="es-dr" inputmode="decimal" value="' + (loc.depot_restitue != null ? loc.depot_restitue : '') + '">') + '</div><div style="flex:1">' + fg('Date de restitution', '<input class="fi" id="es-dd" type="date" value="' + (loc.depot_date || '') + '">') + '</div></div>' +
       '<p style="font-size:12px;color:var(--mu)">Ces informations sont visibles par le locataire dans son espace (onglet Loyer).</p>',
       async function(ov, close) {
         var v = function(i) { return ov.querySelector('#' + i).value; }, num = function(i) { var x = v(i).replace(',', '.').trim(); return x === '' ? null : Number(x); };
-        var j = Math.min(28, Math.max(1, parseInt(v('es-j'), 10) || 1)), st = v('es-ds');
+        var j = Math.min(28, Math.max(1, parseInt(v('es-j'), 10) || 5)), st = v('es-ds');
         var row = {jour_echeance: j, depot_garantie: num('es-dg'), depot_statut: st, depot_restitue: st === 'restitue' ? num('es-dg') : st === 'retenu' ? 0 : num('es-dr'), depot_date: v('es-dd') || null};
         var r = await SB.from('locataires').update(row).eq('id', loc.id);
         if (r.error) throw new Error(/column/.test(r.error.message || '') ? 'Base à mettre à jour (script SQL « espace locataire 2 »).' : r.error.message);
@@ -5104,7 +5110,7 @@ window.ESPACE = (function() {
       var bien = biens.find(function(b) { return b.id === loc.bien_id; }), mine = ds.filter(function(x) { return x.locataire_id === loc.id; });
       var bail = mine.find(function(x) { return x.type === 'bail'; }), ein = mine.find(function(x) { return x.type === 'edl_entree'; }), eout = mine.find(function(x) { return x.type === 'edl_sortie'; });
       h += '<div class="card dc"><div class="dc-h"><div class="lc-av" style="background:linear-gradient(135deg,#C8502A,#E8895F)">' + E((loc.prenom || '?').charAt(0) + (loc.nom || '').charAt(0)) + '</div><div><div class="dc-n">' + E(loc.prenom + ' ' + loc.nom) + '</div><div class="dc-b">' + E(bien ? bien.nom : 'Aucun bien associé') + '</div></div></div>'
-        + row('Bail meublé', bail, loc.id, 'bail') + row('État des lieux d\'entrée', ein, loc.id, 'edl_entree') + row('État des lieux de sortie' + (!ein && !eout ? ' <span style="font-weight:400;color:var(--mu);font-size:12px">(entrée sur papier)</span>' : ''), eout, loc.id, 'edl_sortie') + DOCS.Scan.rows(mine.filter(function(x) { return x.type === 'scan'; })) + DOCS.Scan.addButton(loc.id) + DOCS.Invite.row(loc) + (es.err ? '' : ESPACE.rows(loc, bien, dem, ds)) + '</div>';
+        + row('Bail meublé', bail, loc.id, 'bail') + row('État des lieux d\'entrée', ein, loc.id, 'edl_entree') + row('État des lieux de sortie' + (!ein && !eout ? ' <span style="font-weight:400;color:var(--mu);font-size:12px">(entrée sur papier)</span>' : ''), eout, loc.id, 'edl_sortie') + DOCS.Scan.rows(mine.filter(function(x) { return x.type === 'scan'; })) + DOCS.Scan.addButton(loc.id) + DOCS.Invite.row(loc) + (es.err ? '' : ESPACE.rows(loc, bien, dem, ds)) + (bien ? DOCS.Scan.rows(ds.filter(function(x) { return x.type === 'scan' && !x.locataire_id && x.bien_id === bien.id; })) + DOCS.Scan.addButtonBien(bien.id, bien.nom) : '') + '</div>';
     });
     box.innerHTML = h;
     box._ds = ds; box._locs = locs; box._biens = biens; box._dem = dem;
@@ -5138,6 +5144,7 @@ window.ESPACE = (function() {
     if (a.indexOf('scan-') === 0) {
       var sds = box._ds || [], sd = sds.find(function(x) { return x.id === el.getAttribute('data-id'); });
       try {
+        if (a === 'scan-addb') { var sb = (box._biens || []).find(function(b) { return b.id === el.getAttribute('data-b'); }); if (sb) DOCS.Scan.openAdd(null, loadDocuments, sb); return; }
         if (a === 'scan-add') { var sl = (box._locs || []).find(function(l) { return l.id === el.getAttribute('data-l'); }); if (sl) DOCS.Scan.openAdd(sl, loadDocuments); return; }
         if (!sd) return;
         if (a === 'scan-open') return DOCS.Scan.open(sd);
