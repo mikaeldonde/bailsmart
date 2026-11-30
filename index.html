@@ -5635,7 +5635,7 @@ window.ESPACE = (function() {
       '<p style="font-size:12px;color:var(--mu);margin-top:8px">Les photos ne sont jamais enregistrées : seuls les index sont conservés.</p></div></div>';
   }
   function descr(d, loc) {
-    var nm = loc ? E(loc.prenom + ' ' + loc.nom) : '', va = d.vacance && d.vacance.kwh != null ? ' · ' + N(d.vacance.kwh, 0) + ' kWh non refacturés depuis le ' + FD(d.vacance.from) + ' (à ma charge)' : '';
+    var nm = loc ? E(loc.prenom + ' ' + loc.nom) : '', va = d.vacance && d.vacance.kwh != null ? ' · ' + N(d.vacance.kwh, 0) + ' kWh consommés logement vide depuis le ' + FD(d.vacance.from) + ' (à ma charge)' : '';
     if (d.kind === 'entree') return 'Relevé d\'entrée' + (nm ? ' · ' + nm : '') + va;
     if (d.kind === 'cloture') return d.base ? 'Relevé de sortie' + (nm ? ' · ' + nm : '') + ' (point de départ)' : 'Décompte de sortie · ' + nm + ' · ' + N(d.kwh, 0) + ' kWh';
     if (d.vacance === true) return 'Logement vacant · ' + N(d.kwh, 0) + ' kWh à ma charge';
@@ -5669,7 +5669,7 @@ window.ESPACE = (function() {
       else { var r = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (r.err) return {err: r.err}; data.calc = r; data.total = r.total; data.prev_date = prev.data.date; data.kwh = kwhOf(r); msg = 'Décompte de sortie créé : ' + F(r.total) + '. Elle attend dans Électricité (bouton Envoyer) ou se déduit du dépôt de garantie.'; }
     } else {
       data.base = true; msg = 'Relevé d\'entrée enregistré : il sert de point de départ au nouveau locataire.';
-      if (prev) { var rv = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (!rv.err) { data.vacance = {from: prev.data.date, to: date, kwh: kwhOf(rv)}; msg += ' ' + N(data.vacance.kwh, 0) + ' kWh depuis le ' + FD(prev.data.date) + ' restent à ta charge.'; } }
+      if (prev && (!ds.locataire_id || prev.locataire_id !== ds.locataire_id)) { var rv = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (!rv.err) { data.vacance = {from: prev.data.date, to: date, kwh: kwhOf(rv)}; msg += ' ' + N(data.vacance.kwh, 0) + ' kWh depuis le ' + FD(prev.data.date) + ' (logement vide) restent à ta charge.'; } }
     }
     var row = {user_id: CU.id, type: 'elec_releve', bien_id: b.id, locataire_id: ds.locataire_id || null, statut: data.base ? 'base' : (ex && ex.statut === 'envoye' ? 'envoye' : 'brouillon'), data: data, updated_at: new Date().toISOString()};
     if (ex) { var u = await SB.from('dossiers').update({statut: row.statut, data: data, locataire_id: row.locataire_id, updated_at: row.updated_at}).eq('id', ex.id); if (u.error) throw u.error; ex.data = data; ex.statut = row.statut; }
@@ -5783,7 +5783,7 @@ window.ESPACE = (function() {
       if (loc && ent && date < ent && prev) { errs.push(b.nom + ' : ce relevé est antérieur à l\'entrée de ' + loc.prenom + ' ' + loc.nom + ' (' + FD(ent) + '). Pour clôturer l\'ancien locataire, utilisez son état des lieux de sortie.'); return; }
       if (loc && ent && date === ent) {
         data.base = true; data.kind = 'entree';
-        if (prev) { var rv = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (!rv.err) data.vacance = {from: prev.data.date, to: date, kwh: kwhOf(rv)}; }
+        if (prev && prev.locataire_id !== loc.id) { var rv = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (!rv.err) data.vacance = {from: prev.data.date, to: date, kwh: kwhOf(rv)}; }
       } else if (!prev) data.base = true;
       else { var r = X.calc(c, mode, prev.data, Object.assign({date: date}, vals)); if (r.err) { errs.push(b.nom + ' : ' + r.err); return; } data.calc = r; data.total = r.total; data.prev_date = prev.data.date; data.kwh = kwhOf(r); if (!loc) data.vacance = true; }
       todo.push({b: b, loc: loc, data: data});
