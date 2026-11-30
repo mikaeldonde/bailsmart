@@ -5639,6 +5639,7 @@ window.ESPACE = (function() {
     if (d.kind === 'entree') return 'Relevé d\'entrée' + (nm ? ' · ' + nm : '') + va;
     if (d.kind === 'cloture') return d.base ? 'Relevé de sortie' + (nm ? ' · ' + nm : '') + ' (point de départ)' : 'Décompte de sortie · ' + nm + ' · ' + N(d.kwh, 0) + ' kWh';
     if (d.vacance === true) return 'Logement vacant · ' + N(d.kwh, 0) + ' kWh à ma charge';
+    if (d.historique && !d.base) return (nm ? nm + ' · ' : '') + 'index ' + N(d.idx != null ? d.idx : d.hp) + ' · ' + N(d.kwh, 0) + ' kWh depuis le ' + FD(d.prev_date);
     return d.base ? 'Relevé de départ' : (nm ? nm + ' · ' : '') + N(d.kwh, 0) + ' kWh';
   }
   function histCard(biens, locs) {
@@ -5648,7 +5649,7 @@ window.ESPACE = (function() {
     list.forEach(function(r) {
       var d = r.data, b = biens.find(function(x) { return x.id === r.bien_id; }), loc = allLocs(locs).find(function(l) { return l.id === r.locataire_id; });
       h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--bd)"><div style="min-width:0"><div style="font-weight:600;font-size:14px">' + FD(d.date) + ' · ' + E(b ? b.nom : '') + '</div><div style="font-size:12.5px;color:var(--mu)">' + descr(d, loc) + '</div></div><div style="text-align:right;white-space:nowrap">' +
-        (d.base ? '' : d.vacance === true ? '<span class="pill nt">Non facturé</span>' : '<div style="font-weight:700;color:var(--ac)">' + F(d.total) + '</div><span class="pill ' + (r.statut === 'envoye' ? 'ok' : 'wn') + '">' + (r.statut === 'envoye' ? 'Envoyé' : 'À envoyer') + '</span> ' + (d.locataire_id || r.locataire_id ? '<button class="btn btng btnsm el-mprev" data-id="' + r.id + '" aria-label="Aperçu du mail">Aperçu</button> <button class="btn btng btnsm el-send" data-id="' + r.id + '">' + (r.statut === 'envoye' ? 'Renvoyer' : 'Envoyer') + '</button>' : '')) + ' <button class="btn btng btnsm el-del" data-id="' + r.id + '" aria-label="Supprimer">🗑</button></div></div>';
+        (d.base ? '' : d.historique ? '<span class="pill nt">Historique</span>' : d.vacance === true ? '<span class="pill nt">Non facturé</span>' : '<div style="font-weight:700;color:var(--ac)">' + F(d.total) + '</div><span class="pill ' + (r.statut === 'envoye' ? 'ok' : 'wn') + '">' + (r.statut === 'envoye' ? 'Envoyé' : 'À envoyer') + '</span> ' + (d.locataire_id || r.locataire_id ? '<button class="btn btng btnsm el-mprev" data-id="' + r.id + '" aria-label="Aperçu du mail">Aperçu</button> <button class="btn btng btnsm el-send" data-id="' + r.id + '">' + (r.statut === 'envoye' ? 'Renvoyer' : 'Envoyer') + '</button>' : '')) + ' <button class="btn btng btnsm el-del" data-id="' + r.id + '" aria-label="Supprimer">🗑</button></div></div>';
     });
     return h + '</div></div>';
   }
@@ -5703,7 +5704,7 @@ window.ESPACE = (function() {
     var d = rel.data, b = biens.find(function(x) { return x.id === rel.bien_id; }), loc = allLocs(locs).find(function(l) { return l.id === rel.locataire_id; });
     return {loc: loc, subject: (d.kind === 'cloture' ? 'Décompte de sortie – consommation électrique ' : 'Consommation électrique ') + (b ? b.nom : '') + ' – relevé du ' + FD(d.date), html: emailHtml(imm, b, loc || {}, d, rel, c)};
   }
-  function preview(imm, c, rel, biens, locs) {
+  function mailPreview(imm, c, rel, biens, locs) {
     var m = mailOf(imm, c, rel, biens, locs), bl = DOCS.bailleur(), me = bl.email || CU.email;
     var ov = document.createElement('div'); ov.className = 'prv-ov';
     ov.innerHTML = '<div class="prv-h"><b>Mail reçu par ' + E(m.loc ? m.loc.prenom + ' ' + m.loc.nom : 'le locataire') + '</b><span style="display:flex;gap:8px"><button class="btn btnp btnsm" id="el-pv-me">M’envoyer un exemplaire</button><button class="btn btng btnsm" id="el-pv-x">Fermer</button></span></div><div style="padding:6px 14px;font-size:13px;color:var(--mu)">Objet : ' + E(m.subject) + '</div><iframe style="flex:1;width:100%;border:0;background:#fff;min-height:70vh"></iframe>';
@@ -5712,7 +5713,7 @@ window.ESPACE = (function() {
     ov.querySelector('#el-pv-me').onclick = async function() { var bt = this; bt.disabled = true; try { await DOCS.sendMail({to: me, subject: '[Exemplaire] ' + m.subject, html: m.html}); toast('Exemplaire envoyé', me); } catch (e) { toast('Erreur', e.message || String(e)); } bt.disabled = false; };
     document.body.appendChild(ov);
   }
-  X.previewRel = function(id) { var rel = X.rel.find(function(r) { return r.id === id; }); if (rel && X._ctx) preview(X._ctx[0], X._ctx[1], rel, X._ctx[2], X._ctx[3]); };
+  X.previewRel = function(id) { var rel = X.rel.find(function(r) { return r.id === id; }); if (rel && X._ctx) mailPreview(X._ctx[0], X._ctx[1], rel, X._ctx[2], X._ctx[3]); };
   async function send(imm, c, rel, biens, locs) {
     var d = rel.data, b = biens.find(function(x) { return x.id === rel.bien_id; }), loc = allLocs(locs).find(function(l) { return l.id === rel.locataire_id; });
     if (!loc || !loc.email) throw new Error((loc ? loc.prenom + ' ' + loc.nom : 'Locataire') + ' : pas d\'adresse email.');
@@ -5740,7 +5741,7 @@ window.ESPACE = (function() {
     var sv = ge('el-save'); if (sv) sv.onclick = function() { saveAll(box, imm, c, biens, locs, sv); };
     box.querySelectorAll('.el-send').forEach(function(btn) { btn.onclick = async function() { var rel = X.rel.find(function(r) { return r.id === this.dataset.id; }.bind(this)); this.disabled = true; try { await send(imm, c, rel, biens, locs); toast('Envoyé', 'Email envoyé au locataire.'); } catch (e) { toast('Envoi impossible', e.message); } window.loadElec(); }; });
     X._ctx = [imm, c, biens, locs];
-    box.querySelectorAll('.el-mprev').forEach(function(btn) { btn.onclick = function() { var rel = X.rel.find(function(r) { return r.id === btn.dataset.id; }); if (rel) preview(imm, c, rel, biens, locs); }; });
+    box.querySelectorAll('.el-mprev').forEach(function(btn) { btn.onclick = function() { var rel = X.rel.find(function(r) { return r.id === btn.dataset.id; }); if (rel) mailPreview(imm, c, rel, biens, locs); }; });
     box.querySelectorAll('.el-del').forEach(function(btn) { btn.onclick = async function() { if (!confirm('Supprimer ce relevé ?')) return; await SB.from('dossiers').delete().eq('id', this.dataset.id); window.loadElec(); }; });
   }
   function photo(box, c, bid, upd, target) {
