@@ -4914,8 +4914,9 @@ DOCS.Invite = (function() {
       '<p style="margin:0;' + TX + '">Pour toute question, répondez simplement à ce message.<br><br>Cordialement,<br><strong>' + E(nom) + '</strong></p>';
     return DOCS.mailHtml({title: 'Votre espace locataire', body: body, sender: nom});
   };
+  I.when = function(t) { var d = new Date(t); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' à ' + ('0' + d.getHours()).slice(-2) + 'h' + ('0' + d.getMinutes()).slice(-2); };
   I.row = function(loc) {
-    var st = loc.auth_user_id ? '<span class="pill ok">Espace activé</span>' : loc.invite_code ? '<span class="pill wn">Invitation envoyée</span>' : '<span class="pill nt">Pas encore invité</span>';
+    var st = loc.auth_user_id ? '<span class="pill ok">Espace activé</span>' : loc.invite_code ? '<span class="pill wn">Invitation envoyée' + (loc.invite_sent_at ? ' le ' + I.when(loc.invite_sent_at) : '') + '</span>' : '<span class="pill nt">Pas encore invité</span>';
     var can = loc.email ? '' : ' disabled';
     return '<div class="dc-row"><div><div class="dc-l">Espace locataire</div>' + st + (loc.email ? '' : ' <span class="dc-d">Ajoutez son e-mail pour l’inviter</span>') + '</div><div class="dc-a"><button class="btn btng btnsm" data-d="inv-prev" data-l="' + loc.id + '"' + can + '>Aperçu</button><button class="btn btnp btnsm" data-d="inv-send" data-l="' + loc.id + '"' + can + '>' + (loc.invite_code ? 'Renvoyer' : 'Inviter') + '</button></div></div>';
   };
@@ -4940,7 +4941,9 @@ DOCS.Invite = (function() {
       await ensureCode(loc);
       var ow = DOCS.bailleur();
       await DOCS.sendMail({to: loc.email, bcc: ow.email || CU.email, reply_to: ow.email || CU.email, subject: 'Votre espace locataire BailSmart', html: I.html(loc, bien, ow, I.link(loc))});
-      toast('Invitation envoyée', loc.email); return true;
+      var at = new Date().toISOString(); loc.invite_sent_at = at; loc.invite_sent_to = loc.email;
+      try { await SB.from('locataires').update({invite_sent_at: at, invite_sent_to: loc.email}).eq('id', loc.id); } catch (x) {}
+      toast('Invitation envoyée', loc.email + ' · elle peut mettre quelques minutes à arriver.'); return true;
     } catch (e) { toast('Envoi impossible', e.message || String(e)); return false; }
   };
   return I;
@@ -5134,7 +5137,8 @@ window.ESPACE = (function() {
       if (a === 'inv-prev') return DOCS.Invite.preview(il, ib);
       try { var fr = await SB.from('locataires').select('*').eq('id', il.id).single(); if (fr && fr.data) { Object.assign(il, fr.data); } } catch (x) {}
       if (!il.email) { toast('E-mail manquant', 'Ajoutez l’adresse e-mail du locataire.'); return; }
-      if (!confirm('Envoyer l\'invitation à ' + il.email + ' ?')) return;
+      var dej = il.invite_sent_at && (!il.invite_sent_to || il.invite_sent_to === il.email) && (Date.now() - new Date(il.invite_sent_at).getTime() < 48 * 3600e3);
+      if (!confirm(dej ? 'Une invitation a déjà été envoyée à ' + il.email + ' le ' + DOCS.Invite.when(il.invite_sent_at) + '.\n\nUn mail peut mettre plusieurs heures à arriver : vérifiez d\'abord avec le locataire (et ses courriers indésirables).\n\nLa renvoyer quand même ?' : 'Envoyer l\'invitation à ' + il.email + ' ?')) return;
       if (await DOCS.Invite.send(il, ib, el)) loadDocuments(); else { el.disabled = false; el.textContent = 'Inviter'; }
       return;
     }
