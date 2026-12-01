@@ -5350,7 +5350,10 @@ window.ESPACE = (function() {
       if (back) { goTo('loyers', null); return; }
       await B.load();
       var d = B.row && B.row.data, n = daysLeft(d);
-      if (d && (n === null || n > 0) && (!d.last_sync || Date.now() - new Date(d.last_sync) > 6 * 36e5)) { await B.sync(false); if (window.loadLoyers && ge('p-loyers') && ge('p-loyers').classList.contains('on')) loadLoyers(); }
+      /* synchro auto : seulement après l'échéance des loyers (le 5 → à partir du 6), une fois par jour au plus */
+      var ech = 5; try { var lq = await SB.from('locataires').select('jour_echeance').eq('user_id', CU.id).eq('statut', 'actif'); (lq.data || []).forEach(function(l) { if (Number(l.jour_echeance) > ech) ech = Math.min(28, Number(l.jour_echeance)); }); } catch (x) {}
+      var auj = new Date(), dejaAuj = d && d.last_sync && new Date(d.last_sync).toDateString() === auj.toDateString();
+      if (d && (n === null || n > 0) && auj.getDate() > ech && !dejaAuj) { await B.sync(false); if (window.loadLoyers && ge('p-loyers') && ge('p-loyers').classList.contains('on')) loadLoyers(); }
     } catch (e) {}
   }, 500);
 })();
