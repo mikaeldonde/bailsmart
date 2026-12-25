@@ -5253,7 +5253,7 @@ window.ESPACE = (function() {
   B.sync = async function(manual) {
     if (!B.row) await B.load(); var d = B.row && B.row.data;
     if (!d || !d.accounts || !d.accounts.length) { if (manual) toast('Banque', 'Aucun compte connecté.'); return null; }
-    var now = new Date(), start = new Date(now.getFullYear(), now.getMonth() - 3, 20), df = start.toISOString().slice(0, 10);
+    var now = new Date(), start = new Date(now.getFullYear(), now.getMonth() - 3, 20), lim = new Date(now.getTime() - 85 * 864e5); if (start < lim) start = lim; /* les banques refusent plus de 90 jours d'historique */ var df = start.toISOString().slice(0, 10);
     var tx = [];
     for (var i = 0; i < d.accounts.length; i++) tx = tx.concat((await call('bank_transactions', {account_uid: d.accounts[i].uid, date_from: df})).transactions || []);
     tx = tx.filter(function(t) { return t.credit && t.date && t.amount > 0; });
